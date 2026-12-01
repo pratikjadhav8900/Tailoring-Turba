@@ -130,7 +130,7 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 p-2 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-[#374151] hover:text-[#FF6A39] hover:border-[#FFD9C7] transition-colors"
+                  className="flex items-center gap-2 p-2 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-[#374151] hover:text-[#294238] hover:border-[#D3DDD6] transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate flex-1">{attachmentFileName(url)}</span>

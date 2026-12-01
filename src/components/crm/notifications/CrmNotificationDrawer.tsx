@@ -69,19 +69,19 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
         <div className="w-screen max-w-md bg-white border-l border-[#ECEEF2] shadow-2xl flex flex-col font-sans">
           <div className="p-4 sm:p-5 border-b border-[#ECEEF2] flex items-center justify-between bg-white shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#FFF1EB] text-[#FF6A39] flex items-center justify-center shadow-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF2EF] text-[#294238] flex items-center justify-center shadow-xs">
                 <Bell className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-[#111827]">Notifications</h3>
+                  <h3 className="text-base font-bold text-[#111827]">Notifications</h3>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1EB] text-[#FF6A39] border border-[#FFD9C7]">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#EEF2EF] text-[#294238] border border-[#D3DDD6]">
                       {unreadCount} new
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#9CA3AF] mt-0.5">Task handoffs across your pipeline</p>
+                <p className="text-[13px] text-[#9CA3AF] mt-0.5">Task handoffs across your pipeline</p>
               </div>
             </div>
 
@@ -90,7 +90,7 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-[11px] font-semibold text-[#FF6A39] hover:text-[#E85A2A] px-2.5 py-1.5 rounded-lg hover:bg-[#FFF1EB] flex items-center gap-1 transition-colors"
+                  className="text-[13px] font-semibold text-[#294238] hover:text-[#1F332B] px-2.5 py-1.5 rounded-lg hover:bg-[#EEF2EF] flex items-center gap-1 transition-colors"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Mark read</span>
@@ -106,12 +106,12 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
             </div>
           </div>
 
-          <div className="px-4 py-2.5 bg-[#F8F9FB] border-b border-[#ECEEF2] flex items-center justify-between text-xs shrink-0">
+          <div className="px-4 py-2.5 bg-[#F8F9FB] border-b border-[#ECEEF2] flex items-center justify-between text-sm shrink-0">
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setFilterTab("all")}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1 rounded-lg text-sm font-semibold transition-all ${
                   filterTab === "all" ? "bg-white text-[#111827] shadow-xs border border-[#ECEEF2]" : "text-[#6B7280] hover:text-[#111827]"
                 }`}
               >
@@ -120,14 +120,14 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
               <button
                 type="button"
                 onClick={() => setFilterTab("unread")}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1 rounded-lg text-sm font-semibold transition-all ${
                   filterTab === "unread" ? "bg-white text-[#111827] shadow-xs border border-[#ECEEF2]" : "text-[#6B7280] hover:text-[#111827]"
                 }`}
               >
                 Unread ({unreadCount})
               </button>
             </div>
-            <button type="button" onClick={fetchNotifications} className="text-[11px] text-[#6B7280] hover:text-[#111827] transition-colors">
+            <button type="button" onClick={fetchNotifications} className="text-[13px] text-[#6B7280] hover:text-[#111827] transition-colors">
               Refresh
             </button>
           </div>
@@ -144,12 +144,12 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
               </div>
             ) : displayed.length === 0 ? (
               <div className="py-16 px-4 text-center flex flex-col items-center justify-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-[#FFF1EB] text-[#FF6A39] flex items-center justify-center shadow-xs">
+                <div className="w-14 h-14 rounded-2xl bg-[#EEF2EF] text-[#294238] flex items-center justify-center shadow-xs">
                   <Bell className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-[#111827]">All caught up!</h4>
-                  <p className="text-xs text-[#9CA3AF] max-w-xs leading-relaxed">
+                  <h4 className="text-base font-bold text-[#111827]">All caught up!</h4>
+                  <p className="text-sm text-[#9CA3AF] max-w-xs leading-relaxed">
                     {filterTab === "unread"
                       ? "You have zero unread notifications."
                       : "Task assignments and completions handed to or from another department will show up here."}
@@ -162,33 +162,33 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
                   key={item.id}
                   onClick={() => !item.isReadByMe && handleMarkRead(item.id)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-xs ${
-                    item.isReadByMe ? "bg-white border-[#ECEEF2] hover:border-[#D1D5DB]" : "bg-[#FFFBF8] border-[#FFD9C7] hover:border-[#FF6A39]/60"
+                    item.isReadByMe ? "bg-white border-[#ECEEF2] hover:border-[#D1D5DB]" : "bg-[#F7FAF8] border-[#D3DDD6] hover:border-[#294238]/60"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center mt-0.5 bg-[#FFF1EB] text-[#FF6A39]">
+                      <div className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center mt-0.5 bg-[#EEF2EF] text-[#294238]">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-xs text-[#111827]">{item.title}</span>
-                          {!item.isReadByMe && <span className="w-2 h-2 rounded-full bg-[#FF6A39] shrink-0" />}
+                          <span className="font-bold text-sm text-[#111827]">{item.title}</span>
+                          {!item.isReadByMe && <span className="w-2 h-2 rounded-full bg-[#294238] shrink-0" />}
                         </div>
-                        <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">{item.message}</p>
+                        <p className="text-sm text-[#4B5563] mt-0.5 leading-relaxed">{item.message}</p>
                       </div>
                     </div>
-                    <span className="text-[10px] text-[#9CA3AF] whitespace-nowrap shrink-0 mt-0.5 font-medium">
+                    <span className="text-xs text-[#9CA3AF] whitespace-nowrap shrink-0 mt-0.5 font-medium">
                       {new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
 
                   {item.leadId && (
-                    <div className="flex items-center justify-end text-[11px] text-[#9CA3AF] mt-2.5 pt-2 border-t border-[#F3F4F6]">
+                    <div className="flex items-center justify-end text-[13px] text-[#9CA3AF] mt-2.5 pt-2 border-t border-[#F3F4F6]">
                       <Link
                         href={`/crm/leads/${item.leadId}`}
                         onClick={onClose}
-                        className="text-[#FF6A39] hover:underline font-semibold flex items-center gap-1 text-[11px]"
+                        className="text-[#294238] hover:underline font-semibold flex items-center gap-1 text-[13px]"
                       >
                         <span>View Lead</span>
                         <ArrowRight className="w-3 h-3" />

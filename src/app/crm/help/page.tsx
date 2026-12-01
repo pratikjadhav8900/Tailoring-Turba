@@ -45,10 +45,10 @@ export default function CrmHelpPage() {
   return (
     <CrmLayout pageTitle="Help Center" pageSubtitle="How the Sales CRM pipeline works">
       <div className="space-y-6 max-w-4xl">
-        <div className="rounded-2xl bg-gradient-to-br from-[#FF6A39] to-[#E0481C] text-white p-6">
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 mb-2">SALES PLAYBOOK</span>
-          <h2 className="text-xl font-bold">Working a lead, start to finish</h2>
-          <p className="text-sm text-orange-50 mt-1.5 max-w-xl">
+        <div className="rounded-2xl bg-gradient-to-br from-[#294238] to-[#1F332B] text-white p-6">
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 mb-2">SALES PLAYBOOK</span>
+          <h2 className="text-2xl font-bold">Working a lead, start to finish</h2>
+          <p className="text-base text-[#E8EFEA] mt-1.5 max-w-xl">
             Every lead moves through the stages below. Log every call, WhatsApp, or email as an Activity, and set a
             Task whenever there's a next step with a date attached.
           </p>
@@ -56,75 +56,75 @@ export default function CrmHelpPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4">
-            <Target className="w-4 h-4 text-[#FF6A39] mb-2" />
-            <h3 className="text-xs font-bold text-[#111827]">Stage vs. Quality</h3>
-            <p className="text-[11px] text-[#6B7280] mt-1">Stage is where the deal is. Quality is how good it looks.</p>
+            <Target className="w-4 h-4 text-[#294238] mb-2" />
+            <h3 className="text-sm font-bold text-[#111827]">Stage vs. Quality</h3>
+            <p className="text-[13px] text-[#6B7280] mt-1">Stage is where the deal is. Quality is how good it looks.</p>
           </div>
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4">
-            <ListChecks className="w-4 h-4 text-[#FF6A39] mb-2" />
-            <h3 className="text-xs font-bold text-[#111827]">Tasks keep you honest</h3>
-            <p className="text-[11px] text-[#6B7280] mt-1">If there's a next step, it should be a Task with a due date — not just a memory.</p>
+            <ListChecks className="w-4 h-4 text-[#294238] mb-2" />
+            <h3 className="text-sm font-bold text-[#111827]">Tasks keep you honest</h3>
+            <p className="text-[13px] text-[#6B7280] mt-1">If there's a next step, it should be a Task with a due date — not just a memory.</p>
           </div>
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4">
-            <UserX className="w-4 h-4 text-[#FF6A39] mb-2" />
-            <h3 className="text-xs font-bold text-[#111827]">DNP vs. Not Interested</h3>
-            <p className="text-[11px] text-[#6B7280] mt-1">DNP = they didn't pick up. Not Interested = you spoke, and they said no.</p>
+            <UserX className="w-4 h-4 text-[#294238] mb-2" />
+            <h3 className="text-sm font-bold text-[#111827]">DNP vs. Not Interested</h3>
+            <p className="text-[13px] text-[#6B7280] mt-1">DNP = they didn't pick up. Not Interested = you spoke, and they said no.</p>
           </div>
         </div>
 
         <div className="bg-white border border-[#ECEEF2] rounded-2xl p-6">
-          <h3 className="text-sm font-bold text-[#111827] mb-1">The 6 pipeline stages</h3>
-          <p className="text-xs text-[#9CA3AF] mb-4">Set from the Stage dropdown on any lead's detail page.</p>
+          <h3 className="text-base font-bold text-[#111827] mb-1">The 6 pipeline stages</h3>
+          <p className="text-sm text-[#9CA3AF] mb-4">Set from the Stage dropdown on any lead's detail page.</p>
           <div className="space-y-2.5">
             {LEAD_STAGE_ORDER.map((stage) => (
               <div key={stage} className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F9FB]">
                 <LeadStatusBadge status={stage} size="sm" />
-                <p className="text-xs text-[#4B5563] flex-1">{STAGE_NOTES[stage]}</p>
+                <p className="text-sm text-[#4B5563] flex-1">{STAGE_NOTES[stage]}</p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="bg-white border border-[#ECEEF2] rounded-2xl p-6">
-          <h3 className="text-sm font-bold text-[#111827] mb-1">Lead quality (Hot / Warm / Cold)</h3>
-          <p className="text-xs text-[#9CA3AF] mb-4">Set with the Score slider — this is separate from the stage.</p>
+          <h3 className="text-base font-bold text-[#111827] mb-1">Lead quality (Hot / Warm / Cold)</h3>
+          <p className="text-sm text-[#9CA3AF] mb-4">Set with the Score slider — this is separate from the stage.</p>
           <div className="flex flex-wrap gap-3">
             <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F8F9FB]">
               <LeadQualityBadge score={9} />
-              <span className="text-xs text-[#4B5563]">Score 8–10 · prioritize these first</span>
+              <span className="text-sm text-[#4B5563]">Score 8–10 · prioritize these first</span>
             </div>
             <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F8F9FB]">
               <LeadQualityBadge score={5} />
-              <span className="text-xs text-[#4B5563]">Score 4–7 · worth pursuing</span>
+              <span className="text-sm text-[#4B5563]">Score 4–7 · worth pursuing</span>
             </div>
             <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F8F9FB]">
               <LeadQualityBadge score={2} />
-              <span className="text-xs text-[#4B5563]">Score 0–3 · low priority</span>
+              <span className="text-sm text-[#4B5563]">Score 0–3 · low priority</span>
             </div>
           </div>
         </div>
 
         <div className="bg-white border border-[#ECEEF2] rounded-2xl p-6">
-          <h3 className="text-sm font-bold text-[#111827] mb-4">Frequently asked</h3>
+          <h3 className="text-base font-bold text-[#111827] mb-4">Frequently asked</h3>
           <div className="space-y-2">
             {FAQS.map((faq, i) => (
               <div key={i} className="border border-[#ECEEF2] rounded-xl overflow-hidden">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between px-4 py-3 text-left text-sm font-semibold text-[#111827] hover:bg-[#F8F9FB]"
+                  className="w-full flex items-center justify-between px-4 py-3 text-left text-base font-semibold text-[#111827] hover:bg-[#F8F9FB]"
                 >
                   {faq.q}
-                  <span className="text-[#9CA3AF] text-xs">{openFaq === i ? "−" : "+"}</span>
+                  <span className="text-[#9CA3AF] text-sm">{openFaq === i ? "−" : "+"}</span>
                 </button>
-                {openFaq === i && <div className="px-4 pb-3 text-xs text-[#6B7280] leading-relaxed">{faq.a}</div>}
+                {openFaq === i && <div className="px-4 pb-3 text-sm text-[#6B7280] leading-relaxed">{faq.a}</div>}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-[#FFF1EB] border border-[#FFE1D1]">
-          <CheckCircle2 className="w-4 h-4 text-[#FF6A39] shrink-0 mt-0.5" />
-          <p className="text-xs text-[#9A4A2A]">
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-[#EEF2EF] border border-[#D3DDD6]">
+          <CheckCircle2 className="w-4 h-4 text-[#294238] shrink-0 mt-0.5" />
+          <p className="text-sm text-[#294238]">
             Need something the CRM doesn't do yet (quotations, team reports, automation)? That's on the roadmap — flag it to your manager.
           </p>
         </div>

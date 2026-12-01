@@ -53,7 +53,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({
   }, []);
 
   return (
-    <div className="w-full min-h-screen bg-[#FDFDFE] flex flex-col md:flex-row m-0 p-0 text-[#111827]">
+    <div className="w-full min-h-screen bg-[#FAF9F5] flex flex-col md:flex-row m-0 p-0 text-[#111827]">
       <div className="hidden md:block shrink-0 w-64 lg:w-72 border-r border-[#ECEEF2] bg-white h-screen sticky top-0 overflow-hidden">
         <CrmSidebar employee={employee} />
       </div>
@@ -70,7 +70,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen bg-[#FDFDFE]">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen bg-[#FAF9F5]">
         <CrmHeader
           title={pageTitle}
           subtitle={pageSubtitle}
@@ -80,7 +80,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({
           onOpenNotifications={() => setIsNotificationsOpen(true)}
         />
 
-        <main className="flex-1 p-3.5 sm:p-7 lg:p-8 bg-[#FDFDFE] overflow-y-auto">
+        <main className="flex-1 p-3.5 sm:p-7 lg:p-8 bg-[#FAF9F5] overflow-y-auto">
           {children}
         </main>
       </div>

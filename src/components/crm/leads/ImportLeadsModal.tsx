@@ -73,14 +73,14 @@ export const ImportLeadsModal: React.FC<ImportLeadsModalProps> = ({
       <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={handleClose} />
       <div className="relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#ECEEF2] sticky top-0 bg-white z-10">
-          <h2 className="text-sm font-bold text-[#111827]">Import Leads (CSV)</h2>
+          <h2 className="text-base font-bold text-[#111827]">Import Leads (CSV)</h2>
           <button onClick={handleClose} className="text-[#9CA3AF] hover:text-[#111827]">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <p className="text-xs text-[#6B7280] leading-relaxed">
+          <p className="text-sm text-[#6B7280] leading-relaxed">
             Upload the owner&apos;s old customer list or any CSV with columns like{" "}
             <code className="bg-[#F4F6F9] px-1 rounded">name, phone, email, company, city, requirements, quantity</code>.
           </p>
@@ -90,17 +90,17 @@ export const ImportLeadsModal: React.FC<ImportLeadsModalProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full border-2 border-dashed border-[#E5E8ED] hover:border-[#FF6A39] rounded-xl p-6 flex flex-col items-center gap-2 text-[#6B7280] hover:text-[#FF6A39] transition-colors"
+            className="w-full border-2 border-dashed border-[#E5E8ED] hover:border-[#294238] rounded-xl p-6 flex flex-col items-center gap-2 text-[#6B7280] hover:text-[#294238] transition-colors"
           >
             {fileName ? <FileText className="w-6 h-6" /> : <Upload className="w-6 h-6" />}
-            <span className="text-xs font-semibold">{fileName || "Click to choose a CSV file"}</span>
+            <span className="text-sm font-semibold">{fileName || "Click to choose a CSV file"}</span>
           </button>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#374151] mb-1.5">Default Source</label>
+              <label className="block text-sm font-semibold text-[#374151] mb-1.5">Default Source</label>
               <select
-                className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none"
+                className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-base text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none"
                 value={defaultSource}
                 onChange={(e) => setDefaultSource(e.target.value)}
               >
@@ -112,9 +112,9 @@ export const ImportLeadsModal: React.FC<ImportLeadsModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#374151] mb-1.5">Assign To</label>
+              <label className="block text-sm font-semibold text-[#374151] mb-1.5">Assign To</label>
               <select
-                className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none"
+                className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-base text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none"
                 value={assignedToId}
                 onChange={(e) => setAssignedToId(e.target.value)}
               >
@@ -129,7 +129,7 @@ export const ImportLeadsModal: React.FC<ImportLeadsModalProps> = ({
           </div>
 
           {result && (
-            <div className="rounded-xl border border-[#ECEEF2] p-3 text-xs space-y-1.5">
+            <div className="rounded-xl border border-[#ECEEF2] p-3 text-sm space-y-1.5">
               <div className="flex items-center gap-1.5 text-[#059669] font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {result.created} leads imported
@@ -151,14 +151,14 @@ export const ImportLeadsModal: React.FC<ImportLeadsModalProps> = ({
           )}
 
           <div className="flex items-center justify-end gap-2 pt-1">
-            <button type="button" onClick={handleClose} className="px-4 py-2 rounded-lg text-xs font-semibold text-[#4B5563] hover:bg-[#F4F6F9] transition-colors">
+            <button type="button" onClick={handleClose} className="px-4 py-2 rounded-lg text-sm font-semibold text-[#4B5563] hover:bg-[#F4F6F9] transition-colors">
               Close
             </button>
             <button
               type="button"
               onClick={handleImport}
               disabled={importing || !csvText}
-              className="px-5 py-2 rounded-lg bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold shadow-xs transition-all disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold shadow-xs transition-all disabled:opacity-50"
             >
               {importing ? "Importing..." : "Import Leads"}
             </button>

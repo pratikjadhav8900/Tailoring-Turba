@@ -188,28 +188,28 @@ export default function CrmLeadsPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/crm/tasks"
-            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5 transition-all"
           >
             <ListChecks className="w-3.5 h-3.5" />
             Tasks
           </Link>
           <button
             onClick={() => setShowImportModal(true)}
-            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5 transition-all"
           >
             <Upload className="w-3.5 h-3.5" />
             Import
           </button>
           <button
             onClick={() => exportLeadsToCsv(leads)}
-            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5 transition-all"
           >
             <Download className="w-3.5 h-3.5" />
             Export
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="h-9 px-4 rounded-full bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-98"
+            className="h-9 px-4 rounded-full bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-98"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Lead
@@ -224,9 +224,9 @@ export default function CrmLeadsPage() {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+              className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
                 tab === t.key
-                  ? "border-[#FF6A39] text-[#111827]"
+                  ? "border-[#294238] text-[#111827]"
                   : "border-transparent text-[#9CA3AF] hover:text-[#4B5563]"
               }`}
             >
@@ -243,25 +243,25 @@ export default function CrmLeadsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, phone, email, company, lead ID..."
-              className="w-full bg-white border border-[#E5E8ED] rounded-xl pl-9 pr-3 py-2 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none"
+              className="w-full bg-white border border-[#E5E8ED] rounded-xl pl-9 pr-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none"
             />
           </div>
           <button
             onClick={() => setShowFiltersDrawer(true)}
-            className={`relative h-9 px-3.5 rounded-xl bg-white border flex items-center gap-1.5 text-xs font-semibold transition-all ${
-              activeFilterCount > 0 ? "border-[#FF6A39] text-[#FF6A39]" : "border-[#ECEEF2] text-[#6B7280] hover:text-[#111827]"
+            className={`relative h-9 px-3.5 rounded-xl bg-white border flex items-center gap-1.5 text-sm font-semibold transition-all ${
+              activeFilterCount > 0 ? "border-[#294238] text-[#294238]" : "border-[#ECEEF2] text-[#6B7280] hover:text-[#111827]"
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#FF6A39] text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-[#294238] text-white text-xs font-bold flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
           </button>
           {activeFilterCount > 0 && (
-            <button onClick={() => setFilters(EMPTY_FILTERS)} className="text-xs font-semibold text-[#9CA3AF] hover:text-[#111827]">
+            <button onClick={() => setFilters(EMPTY_FILTERS)} className="text-sm font-semibold text-[#9CA3AF] hover:text-[#111827]">
               Clear
             </button>
           )}
@@ -277,7 +277,7 @@ export default function CrmLeadsPage() {
                     type="checkbox"
                     checked={leads.length > 0 && selected.size === leads.length}
                     onChange={toggleSelectAll}
-                    className="w-4 h-4 rounded border-[#D1D5DB] text-[#FF6A39] focus:ring-[#FF6A39] cursor-pointer"
+                    className="w-4 h-4 rounded border-[#D1D5DB] text-[#294238] focus:ring-[#294238] cursor-pointer"
                   />
                 </th>
                 <th>Customer</th>
@@ -297,14 +297,14 @@ export default function CrmLeadsPage() {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={12} className="text-center text-xs text-[#9CA3AF] py-8">
+                  <td colSpan={12} className="text-center text-sm text-[#9CA3AF] py-8">
                     Loading leads...
                   </td>
                 </tr>
               )}
               {!loading && leads.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="text-center text-xs text-[#9CA3AF] py-8">
+                  <td colSpan={12} className="text-center text-sm text-[#9CA3AF] py-8">
                     No leads found.
                   </td>
                 </tr>
@@ -317,22 +317,22 @@ export default function CrmLeadsPage() {
                         type="checkbox"
                         checked={selected.has(lead.id)}
                         onChange={() => toggleSelect(lead.id)}
-                        className="w-4 h-4 rounded border-[#D1D5DB] text-[#FF6A39] focus:ring-[#FF6A39] cursor-pointer"
+                        className="w-4 h-4 rounded border-[#D1D5DB] text-[#294238] focus:ring-[#294238] cursor-pointer"
                       />
                     </td>
                     <td>
-                      <Link href={`/crm/leads/${lead.id}`} className="flex items-center gap-1.5 font-semibold text-[#111827] hover:text-[#FF6A39]">
-                        {lead.isFavourite && <Star className="w-3 h-3 text-[#FF6A39] fill-[#FF6A39]" />}
+                      <Link href={`/crm/leads/${lead.id}`} className="flex items-center gap-1.5 font-semibold text-[#111827] hover:text-[#294238]">
+                        {lead.isFavourite && <Star className="w-3 h-3 text-[#294238] fill-[#294238]" />}
                         {lead.name}
                       </Link>
                       {lead.openTaskCount != null && lead.openTaskCount > 0 && (
-                        <span className="text-[10px] text-[#9CA3AF]">{lead.openTaskCount} open task{lead.openTaskCount > 1 ? "s" : ""}</span>
+                        <span className="text-xs text-[#9CA3AF]">{lead.openTaskCount} open task{lead.openTaskCount > 1 ? "s" : ""}</span>
                       )}
                     </td>
                     <td className="text-[#6B7280]">{lead.companyName || "—"}</td>
                     <td className="text-[#6B7280]">
                       <div>{lead.phone || "—"}</div>
-                      <div className="text-[11px] text-[#9CA3AF]">{lead.email || ""}</div>
+                      <div className="text-[13px] text-[#9CA3AF]">{lead.email || ""}</div>
                     </td>
                     <td>
                       <LeadStatusBadge status={lead.status} />
@@ -344,7 +344,7 @@ export default function CrmLeadsPage() {
                     <td className="text-[#6B7280]">{LEAD_SOURCE_LABELS[lead.source] || lead.source}</td>
                     <td className="text-[#6B7280]">
                       {lead.productCategory || "—"}
-                      {lead.quantity ? <span className="text-[11px] text-[#9CA3AF]"> ({lead.quantity} pcs)</span> : null}
+                      {lead.quantity ? <span className="text-[13px] text-[#9CA3AF]"> ({lead.quantity} pcs)</span> : null}
                     </td>
                     <td className="text-[#6B7280]">{lead.expectedValue ? `₹${lead.expectedValue.toLocaleString("en-IN")}` : "—"}</td>
                     <td className="text-[#6B7280]">{lead.nextFollowUpAt ? new Date(lead.nextFollowUpAt).toLocaleDateString() : "—"}</td>
@@ -364,17 +364,17 @@ export default function CrmLeadsPage() {
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] disabled:opacity-40"
             >
               Previous
             </button>
-            <span className="text-xs text-[#9CA3AF]">
+            <span className="text-sm text-[#9CA3AF]">
               Page {page} of {totalPages}
             </span>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] disabled:opacity-40"
             >
               Next
             </button>
@@ -385,13 +385,13 @@ export default function CrmLeadsPage() {
       {/* Floating bulk action bar */}
       {selected.size > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#111827] text-white rounded-2xl shadow-2xl px-4 py-2.5 flex items-center gap-1.5 flex-wrap justify-center max-w-[95vw]">
-          <span className="text-xs font-semibold px-2.5 py-1 bg-white/10 rounded-full mr-1">
+          <span className="text-sm font-semibold px-2.5 py-1 bg-white/10 rounded-full mr-1">
             Selected: {selected.size}
           </span>
           <select
             onChange={(e) => e.target.value && runBulkAction("assign", e.target.value)}
             defaultValue=""
-            className="bg-white/10 hover:bg-white/15 text-white text-xs font-semibold px-3 py-1.5 rounded-xl border-none outline-none cursor-pointer"
+            className="bg-white/10 hover:bg-white/15 text-white text-sm font-semibold px-3 py-1.5 rounded-xl border-none outline-none cursor-pointer"
           >
             <option value="" disabled>
               Assign to
@@ -405,7 +405,7 @@ export default function CrmLeadsPage() {
           <select
             onChange={(e) => e.target.value && runBulkAction("status", e.target.value)}
             defaultValue=""
-            className="bg-white/10 hover:bg-white/15 text-white text-xs font-semibold px-3 py-1.5 rounded-xl border-none outline-none cursor-pointer"
+            className="bg-white/10 hover:bg-white/15 text-white text-sm font-semibold px-3 py-1.5 rounded-xl border-none outline-none cursor-pointer"
           >
             <option value="" disabled>
               Set stage
@@ -418,14 +418,14 @@ export default function CrmLeadsPage() {
           </select>
           <button
             onClick={() => runBulkAction("favourite", true)}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl hover:bg-white/10 transition-colors"
+            className="flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-xl hover:bg-white/10 transition-colors"
           >
             <Tag className="w-3.5 h-3.5" />
             Favourite
           </button>
           <button
             onClick={handleDeleteSelected}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl text-red-300 hover:bg-white/10 transition-colors"
+            className="flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-xl text-red-300 hover:bg-white/10 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Delete

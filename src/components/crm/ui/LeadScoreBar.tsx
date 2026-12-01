@@ -2,7 +2,7 @@ import React from "react";
 
 function colorForScore(score: number) {
   if (score >= 8) return "#10B981";
-  if (score >= 5) return "#FF6A39";
+  if (score >= 5) return "#6B7D60";
   if (score >= 3) return "#F59E0B";
   return "#D1D5DB";
 }
@@ -24,7 +24,7 @@ export const LeadScoreBar: React.FC<{ score: number }> = ({ score }) => {
           />
         ))}
       </div>
-      <span className="text-[11px] font-semibold text-[#4B5563] bg-[#F4F6F9] border border-[#E5E8ED] rounded-md px-1.5 py-0.5 shrink-0">
+      <span className="text-[13px] font-semibold text-[#4B5563] bg-[#F4F6F9] border border-[#E5E8ED] rounded-md px-1.5 py-0.5 shrink-0">
         {clamped}/10
       </span>
     </div>

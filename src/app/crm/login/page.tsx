@@ -71,7 +71,7 @@ function CrmLoginForm() {
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white text-[#111827] select-none font-sans overflow-x-hidden">
-      <div className="hidden lg:flex lg:order-1 relative w-full lg:w-[48%] bg-gradient-to-br from-[#FF6A39] via-[#F2582A] to-[#E0481C] flex-col justify-between p-10 lg:p-12 overflow-hidden text-white lg:min-h-screen">
+      <div className="hidden lg:flex lg:order-1 relative w-full lg:w-[48%] bg-gradient-to-br from-[#294238] via-[#3A5648] to-[#1F332B] flex-col justify-between p-10 lg:p-12 overflow-hidden text-white lg:min-h-screen">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-black/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -80,30 +80,30 @@ function CrmLoginForm() {
             <Image src="/turba-logo-mark.png" alt="Tailoring Turba Logo" width={36} height={36} className="object-contain w-full h-full" priority unoptimized />
           </div>
           <div>
-            <span className="text-lg font-bold tracking-tight text-white drop-shadow-xs">Tailoring Turba</span>
-            <span className="block text-[10px] uppercase font-semibold tracking-wider text-orange-100">Sales CRM</span>
+            <span className="text-xl font-bold tracking-tight text-white drop-shadow-xs">Tailoring Turba</span>
+            <span className="block text-xs uppercase font-semibold tracking-wider text-[#DCE6DF]">Sales CRM</span>
           </div>
         </div>
 
         <div className="relative z-10 my-auto py-12 space-y-6">
-          <h2 className="text-3xl font-bold leading-tight max-w-sm">Every lead, one pipeline, zero drop-offs.</h2>
+          <h2 className="text-4xl font-bold leading-tight max-w-sm">Every lead, one pipeline, zero drop-offs.</h2>
           <div className="space-y-3 max-w-sm">
             <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3">
               <Target className="w-4 h-4 shrink-0" />
-              <span className="text-xs font-semibold">Meta & Google Ads leads land here automatically</span>
+              <span className="text-sm font-semibold">Meta & Google Ads leads land here automatically</span>
             </div>
             <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3">
               <Users className="w-4 h-4 shrink-0" />
-              <span className="text-xs font-semibold">Work your assigned leads and the old customer list</span>
+              <span className="text-sm font-semibold">Work your assigned leads and the old customer list</span>
             </div>
             <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3">
               <TrendingUp className="w-4 h-4 shrink-0" />
-              <span className="text-xs font-semibold">Track score, status and follow-ups in one view</span>
+              <span className="text-sm font-semibold">Track score, status and follow-ups in one view</span>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 text-[11px] text-orange-100">
+        <div className="relative z-10 text-[13px] text-[#DCE6DF]">
           Internal tool for the Tailoring Turba sales team.
         </div>
       </div>
@@ -115,15 +115,15 @@ function CrmLoginForm() {
               <div className="w-8 h-8 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] flex items-center justify-center p-1 overflow-hidden shrink-0 shadow-2xs">
                 <Image src="/turba-logo-mark.png" alt="Tailoring Turba" width={24} height={24} className="object-contain" unoptimized />
               </div>
-              <span className="text-xl sm:text-2xl font-black tracking-tight text-[#111827]">Tailoring Turba</span>
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#FF6A39]/10 text-[#FF6A39] border border-[#FF6A39]/20">SALES CRM</span>
+              <span className="text-2xl sm:text-3xl font-black tracking-tight text-[#111827]">Tailoring Turba</span>
+              <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#294238]/10 text-[#294238] border border-[#294238]/20">SALES CRM</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] mt-3 tracking-tight">Sales Login</h1>
-            <p className="text-xs text-[#6B7280] mt-1">Enter the User ID and password provided by management.</p>
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] mt-3 tracking-tight">Sales Login</h1>
+            <p className="text-sm text-[#6B7280] mt-1">Enter the User ID and password provided by management.</p>
           </div>
 
           {error && (
-            <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5 font-medium leading-relaxed">
+            <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5 font-medium leading-relaxed">
               <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -131,7 +131,7 @@ function CrmLoginForm() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+              <label className="block text-sm font-semibold text-[#374151] mb-1.5">
                 User ID / Employee Code<span className="text-red-500">*</span>
               </label>
               <input
@@ -141,12 +141,12 @@ function CrmLoginForm() {
                 onChange={(e) => setUserId(e.target.value)}
                 placeholder="Enter your employee User ID"
                 autoComplete="username"
-                className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none transition-all shadow-2xs"
+                className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3.5 py-2.5 text-sm sm:text-base text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none transition-all shadow-2xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+              <label className="block text-sm font-semibold text-[#374151] mb-1.5">
                 Password<span className="text-red-500">*</span>
               </label>
               <div className="relative flex items-center">
@@ -157,7 +157,7 @@ function CrmLoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3.5 pr-10 py-2.5 text-xs sm:text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none transition-all shadow-2xs"
+                  className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3.5 pr-10 py-2.5 text-sm sm:text-base text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none transition-all shadow-2xs"
                 />
                 <button
                   type="button"
@@ -175,7 +175,7 @@ function CrmLoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full sm:w-auto min-w-[140px] px-8 py-2.5 rounded-lg bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs sm:text-sm font-semibold shadow-sm transition-all duration-150 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full sm:w-auto min-w-[140px] px-8 py-2.5 rounded-lg bg-[#294238] hover:bg-[#1F332B] text-white text-sm sm:text-base font-semibold shadow-sm transition-all duration-150 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
@@ -189,25 +189,25 @@ function CrmLoginForm() {
             </div>
           </form>
 
-          <div className="mt-8 p-3 rounded-xl bg-[#F9FAFB] border border-[#ECEEF2] text-xs text-[#6B7280] space-y-1">
+          <div className="mt-8 p-3 rounded-xl bg-[#F9FAFB] border border-[#ECEEF2] text-sm text-[#6B7280] space-y-1">
             <div className="flex items-center gap-1.5 font-semibold text-[#374151]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#FF6A39]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#294238]" />
               <span>Sales Account Notice</span>
             </div>
-            <p className="text-[11px] text-[#6B7280] leading-relaxed">
+            <p className="text-[13px] text-[#6B7280] leading-relaxed">
               Sales CRM accounts reuse your Tailoring Turba Ops employee login. Contact an admin if you need access enabled.
             </p>
           </div>
 
           <div className="mt-8 text-center">
-            <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF6A39] hover:text-[#E85A2A] transition-colors">
+            <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#294238] hover:text-[#1F332B] transition-colors">
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to TailoringTurba.com</span>
             </Link>
           </div>
         </div>
 
-        <div className="w-full text-center text-[11px] text-[#9CA3AF] mt-10 pt-4 border-t border-[#F3F4F6]">
+        <div className="w-full text-center text-[13px] text-[#9CA3AF] mt-10 pt-4 border-t border-[#F3F4F6]">
           Copyright © 2026 Tailoring Turba. Internal Sales Platform.
         </div>
       </div>
@@ -219,7 +219,7 @@ export default function CrmLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center text-[#9CA3AF] text-xs font-sans">
+        <div className="min-h-screen bg-white flex items-center justify-center text-[#9CA3AF] text-sm font-sans">
           Loading Sales Login...
         </div>
       }

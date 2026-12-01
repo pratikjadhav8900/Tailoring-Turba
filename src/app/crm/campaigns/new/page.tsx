@@ -18,12 +18,12 @@ const LEAD_SOURCES = Object.keys(LEAD_SOURCE_LABELS) as LeadSource[];
 const DEFAULT_BODY_HTML = `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color:#111827;">
   <h2 style="margin-bottom: 12px;">Hi there,</h2>
   <p style="line-height:1.6; color:#374151;">Write your message here...</p>
-  <a href="https://tailoringturba.com" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#FF6A39;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">Shop Now</a>
+  <a href="https://tailoringturba.com" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#294238;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">Shop Now</a>
   ${DEFAULT_CAMPAIGN_FOOTER_HTML}
 </div>`;
 
 const inputCls =
-  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none";
+  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-base text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none";
 
 export default function NewCampaignPage() {
   const router = useRouter();
@@ -131,7 +131,7 @@ export default function NewCampaignPage() {
       headerAction={
         <button
           onClick={() => router.push("/crm/campaigns")}
-          className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] text-[#4B5563] hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5"
+          className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back
@@ -155,24 +155,24 @@ export default function NewCampaignPage() {
             />
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-semibold text-[#9CA3AF] uppercase">Email body (HTML)</label>
+                <label className="text-[13px] font-semibold text-[#9CA3AF] uppercase">Email body (HTML)</label>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={insertFirstName} className="text-[11px] font-semibold text-[#FF6A39] hover:underline">
+                  <button type="button" onClick={insertFirstName} className="text-[13px] font-semibold text-[#294238] hover:underline">
                     Insert first name
                   </button>
-                  <button type="button" onClick={insertUnsubscribeTag} className="text-[11px] font-semibold text-[#FF6A39] hover:underline">
+                  <button type="button" onClick={insertUnsubscribeTag} className="text-[13px] font-semibold text-[#294238] hover:underline">
                     Insert unsubscribe link
                   </button>
                 </div>
               </div>
               <textarea
-                className={`${inputCls} font-mono text-xs`}
+                className={`${inputCls} font-mono text-sm`}
                 rows={14}
                 value={bodyHtml}
                 onChange={(e) => setBodyHtml(e.target.value)}
               />
               {!bodyHtml.includes(RESEND_UNSUBSCRIBE_TAG) && (
-                <p className="text-[11px] text-[#DC2626] mt-1">
+                <p className="text-[13px] text-[#DC2626] mt-1">
                   No unsubscribe link in this email yet — required before sending.
                 </p>
               )}
@@ -180,7 +180,7 @@ export default function NewCampaignPage() {
           </div>
 
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-            <h3 className="text-xs font-bold text-[#111827] uppercase mb-2">Preview</h3>
+            <h3 className="text-sm font-bold text-[#111827] uppercase mb-2">Preview</h3>
             <div
               className="border border-[#ECEEF2] rounded-xl p-4 bg-[#F8F9FB] max-h-96 overflow-y-auto"
               dangerouslySetInnerHTML={{ __html: bodyHtml }}
@@ -190,21 +190,21 @@ export default function NewCampaignPage() {
 
         <div className="space-y-4">
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 space-y-4">
-            <h3 className="text-xs font-bold text-[#111827] uppercase">Audience</h3>
+            <h3 className="text-sm font-bold text-[#111827] uppercase">Audience</h3>
 
-            <label className="flex items-center gap-2 text-sm font-semibold text-[#111827] cursor-pointer">
+            <label className="flex items-center gap-2 text-base font-semibold text-[#111827] cursor-pointer">
               <input
                 type="checkbox"
                 checked={filter.includeLeads}
                 onChange={(e) => setFilter((f) => ({ ...f, includeLeads: e.target.checked }))}
               />
-              <Users className="w-3.5 h-3.5 text-[#FF6A39]" />
+              <Users className="w-3.5 h-3.5 text-[#294238]" />
               Leads
             </label>
             {filter.includeLeads && (
               <div className="pl-5 space-y-3 border-l border-[#ECEEF2]">
                 <div>
-                  <span className="text-[10px] font-semibold text-[#9CA3AF] uppercase block mb-1.5">
+                  <span className="text-xs font-semibold text-[#9CA3AF] uppercase block mb-1.5">
                     Stage (none checked = all stages)
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -213,10 +213,10 @@ export default function NewCampaignPage() {
                         key={stage}
                         type="button"
                         onClick={() => toggleStage(stage)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-[13px] font-semibold border transition-colors ${
                           (filter.leadStages || []).includes(stage)
-                            ? "bg-[#FF6A39] text-white border-[#FF6A39]"
-                            : "bg-white text-[#6B7280] border-[#E5E8ED] hover:border-[#FF6A39]"
+                            ? "bg-[#294238] text-white border-[#294238]"
+                            : "bg-white text-[#6B7280] border-[#E5E8ED] hover:border-[#294238]"
                         }`}
                       >
                         {LEAD_STAGE_LABELS[stage]}
@@ -225,7 +225,7 @@ export default function NewCampaignPage() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] font-semibold text-[#9CA3AF] uppercase block mb-1.5">
+                  <span className="text-xs font-semibold text-[#9CA3AF] uppercase block mb-1.5">
                     Source (none checked = all sources)
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -234,10 +234,10 @@ export default function NewCampaignPage() {
                         key={source}
                         type="button"
                         onClick={() => toggleSource(source)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-[13px] font-semibold border transition-colors ${
                           (filter.leadSources || []).includes(source)
-                            ? "bg-[#FF6A39] text-white border-[#FF6A39]"
-                            : "bg-white text-[#6B7280] border-[#E5E8ED] hover:border-[#FF6A39]"
+                            ? "bg-[#294238] text-white border-[#294238]"
+                            : "bg-white text-[#6B7280] border-[#E5E8ED] hover:border-[#294238]"
                         }`}
                       >
                         {LEAD_SOURCE_LABELS[source]}
@@ -248,30 +248,30 @@ export default function NewCampaignPage() {
               </div>
             )}
 
-            <label className="flex items-center gap-2 text-sm font-semibold text-[#111827] cursor-pointer">
+            <label className="flex items-center gap-2 text-base font-semibold text-[#111827] cursor-pointer">
               <input
                 type="checkbox"
                 checked={filter.includeCustomers}
                 onChange={(e) => setFilter((f) => ({ ...f, includeCustomers: e.target.checked }))}
               />
-              <UserCheck className="w-3.5 h-3.5 text-[#FF6A39]" />
+              <UserCheck className="w-3.5 h-3.5 text-[#294238]" />
               Existing customers
             </label>
           </div>
 
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-            <h3 className="text-xs font-bold text-[#111827] uppercase mb-2">Recipients</h3>
+            <h3 className="text-sm font-bold text-[#111827] uppercase mb-2">Recipients</h3>
             {previewLoading ? (
-              <div className="flex items-center gap-2 text-xs text-[#9CA3AF]">
+              <div className="flex items-center gap-2 text-sm text-[#9CA3AF]">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 Calculating...
               </div>
             ) : (
               <>
-                <div className="text-2xl font-bold text-[#111827]">{previewCount ?? 0}</div>
-                <p className="text-[11px] text-[#9CA3AF] mt-0.5">people will receive this email</p>
+                <div className="text-3xl font-bold text-[#111827]">{previewCount ?? 0}</div>
+                <p className="text-[13px] text-[#9CA3AF] mt-0.5">people will receive this email</p>
                 {previewSample.length > 0 && (
-                  <ul className="mt-3 space-y-1 text-[11px] text-[#6B7280]">
+                  <ul className="mt-3 space-y-1 text-[13px] text-[#6B7280]">
                     {previewSample.map((r) => (
                       <li key={r.email} className="truncate">
                         {r.name || r.email} · {r.email}
@@ -287,14 +287,14 @@ export default function NewCampaignPage() {
             <button
               onClick={() => submit(true)}
               disabled={submitting || !previewCount}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-sm font-bold disabled:opacity-50"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#294238] hover:bg-[#1F332B] text-white text-base font-bold disabled:opacity-50"
             >
               {submitting ? "Working..." : `Send Now to ${previewCount ?? 0} people`}
             </button>
             <button
               onClick={() => submit(false)}
               disabled={submitting || !previewCount}
-              className="w-full px-4 py-2.5 rounded-xl border border-[#D1D5DB] text-[#374151] text-sm font-semibold hover:bg-[#F9FAFB] disabled:opacity-50"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#D1D5DB] text-[#374151] text-base font-semibold hover:bg-[#F9FAFB] disabled:opacity-50"
             >
               Save as Draft
             </button>

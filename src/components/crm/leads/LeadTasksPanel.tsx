@@ -31,7 +31,7 @@ const PRIORITY_STYLES: Record<LeadTaskPriority, string> = {
 };
 
 const inputCls =
-  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-xs text-[#111827] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none";
+  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none";
 
 export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmployees, onChange }) => {
   const [showForm, setShowForm] = useState(false);
@@ -76,10 +76,10 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-[#111827]">Tasks</h3>
+        <h3 className="text-base font-bold text-[#111827]">Tasks</h3>
         <button
           onClick={() => setShowForm((s) => !s)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#FF6A39] hover:text-[#E85A2A]"
+          className="flex items-center gap-1.5 text-sm font-semibold text-[#294238] hover:text-[#1F332B]"
         >
           <Plus className="w-3.5 h-3.5" />
           New Task
@@ -113,10 +113,10 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
             </select>
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowForm(false)} className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#6B7280]">
+            <button type="button" onClick={() => setShowForm(false)} className="px-3 py-1.5 rounded-lg text-sm font-semibold text-[#6B7280]">
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-lg bg-[#FF6A39] text-white text-xs font-semibold disabled:opacity-50">
+            <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-lg bg-[#294238] text-white text-sm font-semibold disabled:opacity-50">
               {submitting ? "Saving..." : "Create Task"}
             </button>
           </div>
@@ -125,7 +125,7 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
 
       <div className="space-y-2">
         {pending.length === 0 && completed.length === 0 && (
-          <div className="text-xs text-[#9CA3AF] text-center py-6">No tasks yet.</div>
+          <div className="text-sm text-[#9CA3AF] text-center py-6">No tasks yet.</div>
         )}
         {pending.map((task) => {
           const isOverdue = new Date(task.dueAt) < new Date();
@@ -136,15 +136,15 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
               </button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-semibold text-[#111827]">{task.title}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${PRIORITY_STYLES[task.priority]}`}>{task.priority}</span>
+                  <span className="text-base font-semibold text-[#111827]">{task.title}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${PRIORITY_STYLES[task.priority]}`}>{task.priority}</span>
                   {task.type === "SEND_QUOTATION" && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF1EB] text-[#FF6A39] border border-[#FFE1D1]">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EEF2EF] text-[#294238] border border-[#D3DDD6]">
                       {LEAD_TASK_TYPE_LABELS[task.type]}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2 mt-1 text-[11px] text-[#9CA3AF]">
+                <div className="flex items-center gap-2 mt-1 text-[13px] text-[#9CA3AF]">
                   {isOverdue ? <AlertCircle className="w-3 h-3 text-[#DC2626]" /> : <Clock className="w-3 h-3" />}
                   <span className={isOverdue ? "text-[#DC2626] font-semibold" : ""}>
                     Due {new Date(task.dueAt).toLocaleString()}
@@ -157,13 +157,13 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
         })}
         {completed.length > 0 && (
           <div className="pt-2">
-            <div className="text-[11px] font-semibold text-[#9CA3AF] uppercase mb-1.5">Completed</div>
+            <div className="text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1.5">Completed</div>
             {completed.map((task) => (
               <div key={task.id} className="flex items-start gap-3 p-3 opacity-80">
                 <CheckCircle2 className="w-4 h-4 text-[#10B981] mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <span className="text-sm font-medium text-[#111827] line-through">{task.title}</span>
-                  {task.completionNotes && <p className="text-xs text-[#9CA3AF] mt-0.5">{task.completionNotes}</p>}
+                  <span className="text-base font-medium text-[#111827] line-through">{task.title}</span>
+                  {task.completionNotes && <p className="text-sm text-[#9CA3AF] mt-0.5">{task.completionNotes}</p>}
                   {task.attachments.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       {task.attachments.map((url) => (
@@ -172,7 +172,7 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-[10px] font-semibold text-[#374151] hover:text-[#FF6A39] hover:border-[#FFD9C7] no-underline"
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-xs font-semibold text-[#374151] hover:text-[#294238] hover:border-[#D3DDD6] no-underline"
                         >
                           <FileText className="w-3 h-3" />
                           {attachmentFileName(url)}

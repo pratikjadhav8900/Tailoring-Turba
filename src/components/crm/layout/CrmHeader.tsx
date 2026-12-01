@@ -31,11 +31,11 @@ export const CrmHeader: React.FC<CrmHeaderProps> = ({
           <Menu className="w-4 h-4" />
         </button>
         <div className="min-w-0">
-          <h1 className="text-base sm:text-2xl font-bold tracking-tight text-[#111827] font-sans leading-tight truncate">
+          <h1 className="text-lg sm:text-3xl font-bold tracking-tight text-[#111827] font-sans leading-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-[11px] sm:text-xs text-[#9CA3AF] mt-0.5 font-sans leading-none truncate">
+            <p className="text-[13px] sm:text-sm text-[#9CA3AF] mt-0.5 font-sans leading-none truncate">
               {subtitle}
             </p>
           )}
@@ -51,7 +51,7 @@ export const CrmHeader: React.FC<CrmHeaderProps> = ({
         >
           <Bell className="w-4 h-4" />
           {unreadNotificationsCount > 0 && (
-            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF6A39]" />
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#294238]" />
           )}
         </button>
       </div>

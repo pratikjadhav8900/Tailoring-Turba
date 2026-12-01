@@ -74,8 +74,8 @@ export const LeadTagEditor: React.FC<Props> = ({ leadId, assignedTags, onChange 
       {assignedTags.map(({ tag }) => (
         <span
           key={tag.id}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold"
-          style={{ backgroundColor: `${tag.color || "#FF6A39"}1A`, color: tag.color || "#FF6A39" }}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[13px] font-semibold"
+          style={{ backgroundColor: `${tag.color || "#294238"}1A`, color: tag.color || "#294238" }}
         >
           {tag.name}
           <button onClick={() => removeTag(tag.id)} className="hover:opacity-70">
@@ -87,7 +87,7 @@ export const LeadTagEditor: React.FC<Props> = ({ leadId, assignedTags, onChange 
       {!adding ? (
         <button
           onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#9CA3AF] border border-dashed border-[#D1D5DB] hover:border-[#FF6A39] hover:text-[#FF6A39]"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[13px] font-semibold text-[#9CA3AF] border border-dashed border-[#D1D5DB] hover:border-[#294238] hover:text-[#294238]"
         >
           <Plus className="w-3 h-3" />
           Add Tag
@@ -98,7 +98,7 @@ export const LeadTagEditor: React.FC<Props> = ({ leadId, assignedTags, onChange 
             <button
               key={tag.id}
               onClick={() => addTag(tag.id)}
-              className="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#E5E8ED] text-[#6B7280] hover:border-[#FF6A39] hover:text-[#FF6A39]"
+              className="px-2.5 py-1 rounded-full text-[13px] font-semibold border border-[#E5E8ED] text-[#6B7280] hover:border-[#294238] hover:text-[#294238]"
             >
               {tag.name}
             </button>
@@ -108,7 +108,7 @@ export const LeadTagEditor: React.FC<Props> = ({ leadId, assignedTags, onChange 
             onChange={(e) => setNewTagName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), createAndAddTag())}
             placeholder="New tag..."
-            className="w-24 px-2 py-1 rounded-full text-[11px] border border-[#D1D5DB] outline-none focus:border-[#FF6A39]"
+            className="w-24 px-2 py-1 rounded-full text-[13px] border border-[#D1D5DB] outline-none focus:border-[#294238]"
           />
           <button onClick={() => setAdding(false)} className="text-[#9CA3AF] hover:text-[#111827]">
             <X className="w-3.5 h-3.5" />

@@ -62,7 +62,7 @@ export default function CampaignsPage() {
       headerAction={
         <button
           onClick={() => router.push("/crm/campaigns/new")}
-          className="h-9 px-4 rounded-full bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs"
+          className="h-9 px-4 rounded-full bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold flex items-center gap-1.5 shadow-xs"
         >
           <Plus className="w-3.5 h-3.5" />
           New Campaign
@@ -70,19 +70,19 @@ export default function CampaignsPage() {
       }
     >
       {loading ? (
-        <div className="text-center text-xs text-[#9CA3AF] py-12">Loading campaigns...</div>
+        <div className="text-center text-sm text-[#9CA3AF] py-12">Loading campaigns...</div>
       ) : campaigns.length === 0 ? (
         <div className="p-12 text-center rounded-2xl bg-white border border-[#ECEEF2] space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#FFF1EB] text-[#FF6A39] mx-auto flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-[#EEF2EF] text-[#294238] mx-auto flex items-center justify-center">
             <Mail className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-[#111827]">No campaigns yet</h3>
-          <p className="text-xs text-[#6B7280] max-w-sm mx-auto">
+          <h3 className="text-lg font-bold text-[#111827]">No campaigns yet</h3>
+          <p className="text-sm text-[#6B7280] max-w-sm mx-auto">
             Send a bulk or promotional email to your leads and customers in one go.
           </p>
           <Link
             href="/crm/campaigns/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold"
           >
             <Plus className="w-3.5 h-3.5" />
             Create your first campaign
@@ -92,17 +92,17 @@ export default function CampaignsPage() {
         <div className="bg-white border border-[#ECEEF2] rounded-2xl divide-y divide-[#F3F4F6]">
           {campaigns.map((c) => (
             <div key={c.id} className="flex items-center gap-4 p-4">
-              <div className="w-9 h-9 rounded-xl bg-[#FFF1EB] text-[#FF6A39] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF2EF] text-[#294238] flex items-center justify-center shrink-0">
                 <Mail className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-semibold text-[#111827] truncate">{c.name}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_STYLES[c.status]}`}>
+                  <span className="text-base font-semibold text-[#111827] truncate">{c.name}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${STATUS_STYLES[c.status]}`}>
                     {c.status}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 mt-1 text-[11px] text-[#9CA3AF] flex-wrap">
+                <div className="flex items-center gap-3 mt-1 text-[13px] text-[#9CA3AF] flex-wrap">
                   <span className="truncate">{c.subject}</span>
                   <span className="flex items-center gap-1">
                     <Users className="w-3 h-3" />
@@ -117,7 +117,7 @@ export default function CampaignsPage() {
                   {c.createdBy && <span>· by {c.createdBy.name}</span>}
                 </div>
                 {c.status === "FAILED" && c.errorMessage && (
-                  <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#DC2626]">
+                  <div className="flex items-center gap-1.5 mt-1.5 text-[13px] text-[#DC2626]">
                     <AlertCircle className="w-3 h-3" />
                     {c.errorMessage}
                   </div>
@@ -127,7 +127,7 @@ export default function CampaignsPage() {
                 <button
                   onClick={() => handleSendDraft(c.id)}
                   disabled={sendingId === c.id}
-                  className="px-3.5 py-2 rounded-xl bg-[#00A86B] hover:bg-[#00925d] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl bg-[#00A86B] hover:bg-[#00925d] text-white text-sm font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   {sendingId === c.id ? "Sending..." : "Send Now"}

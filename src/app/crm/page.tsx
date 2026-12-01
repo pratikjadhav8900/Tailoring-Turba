@@ -46,15 +46,15 @@ function StatCard({
   return (
     <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <div className="flex items-center gap-2 text-[#6B7280] text-xs font-semibold">
+        <div className="flex items-center gap-2 text-[#6B7280] text-sm font-semibold">
           {icon}
           <span>{label}</span>
         </div>
         <div className="flex items-baseline gap-2 mt-2">
-          <span className="text-2xl font-bold text-[#111827]">{value}</span>
+          <span className="text-3xl font-bold text-[#111827]">{value}</span>
           {changePct !== undefined && (
             <span
-              className={`flex items-center gap-0.5 text-xs font-semibold ${
+              className={`flex items-center gap-0.5 text-sm font-semibold ${
                 positive ? "text-[#10B981]" : "text-[#EF4444]"
               }`}
             >
@@ -93,14 +93,14 @@ export default function CrmDashboardPage() {
       headerAction={
         <Link
           href="/crm/leads"
-          className="h-9 px-4 sm:px-5 rounded-full bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-all active:scale-98"
+          className="h-9 px-4 sm:px-5 rounded-full bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold flex items-center gap-2 shadow-xs transition-all active:scale-98"
         >
           View All Leads
         </Link>
       }
     >
       {loading ? (
-        <div className="text-sm text-[#9CA3AF]">Loading dashboard...</div>
+        <div className="text-base text-[#9CA3AF]">Loading dashboard...</div>
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -135,54 +135,54 @@ export default function CrmDashboardPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-              <div className="text-xs font-semibold text-[#6B7280] mb-1">Pipeline Value</div>
-              <div className="text-2xl font-bold text-[#111827]">{formatInr(stats?.pipelineValue ?? 0)}</div>
+              <div className="text-sm font-semibold text-[#6B7280] mb-1">Pipeline Value</div>
+              <div className="text-3xl font-bold text-[#111827]">{formatInr(stats?.pipelineValue ?? 0)}</div>
             </div>
             <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-              <div className="text-xs font-semibold text-[#6B7280] mb-1">Converted Value (30d)</div>
-              <div className="text-2xl font-bold text-[#10B981]">{formatInr(stats?.wonValueLast30Days ?? 0)}</div>
+              <div className="text-sm font-semibold text-[#6B7280] mb-1">Converted Value (30d)</div>
+              <div className="text-3xl font-bold text-[#10B981]">{formatInr(stats?.wonValueLast30Days ?? 0)}</div>
             </div>
             <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-              <div className="text-xs font-semibold text-[#6B7280] mb-1">Conversion Rate (30d)</div>
-              <div className="text-2xl font-bold text-[#111827]">
+              <div className="text-sm font-semibold text-[#6B7280] mb-1">Conversion Rate (30d)</div>
+              <div className="text-3xl font-bold text-[#111827]">
                 {stats?.conversionRate30Days != null ? `${stats.conversionRate30Days}%` : "—"}
               </div>
-              <div className="text-[11px] text-[#9CA3AF] mt-0.5">
+              <div className="text-[13px] text-[#9CA3AF] mt-0.5">
                 Converted {stats?.wonLast30Days.value ?? 0} · Not Interested {stats?.lostLast30Days.value ?? 0}
               </div>
             </div>
             <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-              <div className="text-xs font-semibold text-[#6B7280] mb-1">Overdue Follow-ups</div>
-              <div className="text-2xl font-bold text-[#EF4444]">{stats?.overdueFollowUps.value ?? 0}</div>
+              <div className="text-sm font-semibold text-[#6B7280] mb-1">Overdue Follow-ups</div>
+              <div className="text-3xl font-bold text-[#EF4444]">{stats?.overdueFollowUps.value ?? 0}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Link href="/crm/tasks?view=overdue" className="bg-white border border-[#ECEEF2] rounded-2xl p-5 hover:border-[#FF6A39] transition-colors">
-              <div className="text-xs font-semibold text-[#6B7280] mb-1">Overdue Tasks</div>
-              <div className="text-2xl font-bold text-[#EF4444]">{stats?.tasks.overdue ?? 0}</div>
+            <Link href="/crm/tasks?view=overdue" className="bg-white border border-[#ECEEF2] rounded-2xl p-5 hover:border-[#294238] transition-colors">
+              <div className="text-sm font-semibold text-[#6B7280] mb-1">Overdue Tasks</div>
+              <div className="text-3xl font-bold text-[#EF4444]">{stats?.tasks.overdue ?? 0}</div>
             </Link>
-            <Link href="/crm/tasks?view=today" className="bg-white border border-[#ECEEF2] rounded-2xl p-5 hover:border-[#FF6A39] transition-colors">
-              <div className="text-xs font-semibold text-[#6B7280] mb-1">Due Today</div>
-              <div className="text-2xl font-bold text-[#111827]">{stats?.tasks.dueToday ?? 0}</div>
+            <Link href="/crm/tasks?view=today" className="bg-white border border-[#ECEEF2] rounded-2xl p-5 hover:border-[#294238] transition-colors">
+              <div className="text-sm font-semibold text-[#6B7280] mb-1">Due Today</div>
+              <div className="text-3xl font-bold text-[#111827]">{stats?.tasks.dueToday ?? 0}</div>
             </Link>
           </div>
 
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
-            <h2 className="text-sm font-bold text-[#111827] mb-4">Sales Funnel</h2>
+            <h2 className="text-base font-bold text-[#111827] mb-4">Sales Funnel</h2>
             <div className="space-y-2">
               {stats?.funnel.map((f) => (
                 <div key={f.stage} className="flex items-center gap-3">
-                  <span className="text-xs text-[#4B5563] w-44 shrink-0 truncate">{f.label}</span>
+                  <span className="text-sm text-[#4B5563] w-44 shrink-0 truncate">{f.label}</span>
                   <div className="flex-1 bg-[#F1F3F7] rounded-full h-5 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#FF6A39] flex items-center justify-end pr-2"
+                      className="h-full rounded-full bg-[#294238] flex items-center justify-end pr-2"
                       style={{ width: `${Math.max(f.pct, f.count > 0 ? 4 : 0)}%` }}
                     >
-                      {f.count > 0 && <span className="text-[10px] font-bold text-white">{f.count}</span>}
+                      {f.count > 0 && <span className="text-xs font-bold text-white">{f.count}</span>}
                     </div>
                   </div>
-                  <span className="text-[11px] text-[#9CA3AF] w-10 text-right shrink-0">{f.pct}%</span>
+                  <span className="text-[13px] text-[#9CA3AF] w-10 text-right shrink-0">{f.pct}%</span>
                 </div>
               ))}
             </div>
@@ -190,14 +190,14 @@ export default function CrmDashboardPage() {
 
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold text-[#111827]">Recent Leads</h2>
-              <Link href="/crm/leads" className="text-xs font-semibold text-[#FF6A39] hover:text-[#E85A2A]">
+              <h2 className="text-base font-bold text-[#111827]">Recent Leads</h2>
+              <Link href="/crm/leads" className="text-sm font-semibold text-[#294238] hover:text-[#1F332B]">
                 View all
               </Link>
             </div>
             <div className="space-y-2">
               {recentLeads.length === 0 && (
-                <div className="text-xs text-[#9CA3AF] py-6 text-center">No leads yet.</div>
+                <div className="text-sm text-[#9CA3AF] py-6 text-center">No leads yet.</div>
               )}
               {recentLeads.map((lead) => (
                 <Link
@@ -206,8 +206,8 @@ export default function CrmDashboardPage() {
                   className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#F8F9FB] transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#111827] truncate">{lead.name}</div>
-                    <div className="text-xs text-[#9CA3AF] truncate">{lead.companyName || lead.phone || lead.email || "—"}</div>
+                    <div className="text-base font-semibold text-[#111827] truncate">{lead.name}</div>
+                    <div className="text-sm text-[#9CA3AF] truncate">{lead.companyName || lead.phone || lead.email || "—"}</div>
                   </div>
                   <LeadStatusBadge status={lead.status} size="sm" />
                 </Link>

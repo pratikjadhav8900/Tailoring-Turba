@@ -77,8 +77,8 @@ function CrmTasksContent() {
               <button
                 key={v.key}
                 onClick={() => setView(v.key)}
-                className={`px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                  view === v.key ? "border-[#FF6A39] text-[#111827]" : "border-transparent text-[#9CA3AF] hover:text-[#4B5563]"
+                className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                  view === v.key ? "border-[#294238] text-[#111827]" : "border-transparent text-[#9CA3AF] hover:text-[#4B5563]"
                 }`}
               >
                 {v.label}
@@ -88,7 +88,7 @@ function CrmTasksContent() {
           <select
             value={assignedToId}
             onChange={(e) => setAssignedToId(e.target.value)}
-            className="ml-auto bg-white border border-[#E5E8ED] rounded-xl px-3 py-2 text-xs text-[#111827] focus:border-[#FF6A39] outline-none"
+            className="ml-auto bg-white border border-[#E5E8ED] rounded-xl px-3 py-2 text-sm text-[#111827] focus:border-[#294238] outline-none"
           >
             <option value="">All sales reps</option>
             {salesReps.map((rep) => (
@@ -98,8 +98,8 @@ function CrmTasksContent() {
         </div>
 
         <div className="bg-white border border-[#ECEEF2] rounded-2xl divide-y divide-[#F3F4F6]">
-          {loading && <div className="text-center text-xs text-[#9CA3AF] py-8">Loading tasks...</div>}
-          {!loading && tasks.length === 0 && <div className="text-center text-xs text-[#9CA3AF] py-8">No tasks here.</div>}
+          {loading && <div className="text-center text-sm text-[#9CA3AF] py-8">Loading tasks...</div>}
+          {!loading && tasks.length === 0 && <div className="text-center text-sm text-[#9CA3AF] py-8">No tasks here.</div>}
           {!loading &&
             tasks.map((task) => {
               const isOverdue = task.status !== "COMPLETED" && new Date(task.dueAt) < new Date();
@@ -112,18 +112,18 @@ function CrmTasksContent() {
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-sm font-semibold text-[#111827] ${task.status === "COMPLETED" ? "line-through opacity-60" : ""}`}>
+                      <span className={`text-base font-semibold text-[#111827] ${task.status === "COMPLETED" ? "line-through opacity-60" : ""}`}>
                         {task.title}
                       </span>
-                      <span className="text-[10px] font-semibold text-[#9CA3AF] uppercase">{LEAD_TASK_TYPE_LABELS[task.type]}</span>
+                      <span className="text-xs font-semibold text-[#9CA3AF] uppercase">{LEAD_TASK_TYPE_LABELS[task.type]}</span>
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-[#9CA3AF] flex-wrap">
+                    <div className="flex items-center gap-2 mt-1 text-[13px] text-[#9CA3AF] flex-wrap">
                       {isOverdue ? <AlertCircle className="w-3 h-3 text-[#DC2626]" /> : <Clock className="w-3 h-3" />}
                       <span className={isOverdue ? "text-[#DC2626] font-semibold" : ""}>{new Date(task.dueAt).toLocaleString()}</span>
                       {task.lead && (
                         <>
                           <span>·</span>
-                          <Link href={`/crm/leads/${task.lead.id}`} className="font-semibold text-[#FF6A39] hover:underline">
+                          <Link href={`/crm/leads/${task.lead.id}`} className="font-semibold text-[#294238] hover:underline">
                             {task.lead.name}
                           </Link>
                         </>
@@ -138,7 +138,7 @@ function CrmTasksContent() {
                             href={url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-[10px] font-semibold text-[#374151] hover:text-[#FF6A39] hover:border-[#FFD9C7] no-underline"
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-xs font-semibold text-[#374151] hover:text-[#294238] hover:border-[#D3DDD6] no-underline"
                           >
                             <FileText className="w-3 h-3" />
                             {attachmentFileName(url)}

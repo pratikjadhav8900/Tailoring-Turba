@@ -20,7 +20,7 @@ export const LeadStatusBadge: React.FC<{ status: LeadStage; size?: "sm" | "md" }
   return (
     <span
       className={`inline-flex items-center gap-1.5 font-semibold rounded-full whitespace-nowrap ${
-        isSmall ? "px-2.5 py-0.5 text-[10px]" : "px-3 py-1 text-[11px]"
+        isSmall ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-[13px]"
       }`}
       style={{
         backgroundColor: style.bg,

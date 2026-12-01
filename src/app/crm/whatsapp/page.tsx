@@ -45,7 +45,7 @@ export default function WhatsAppBroadcastsPage() {
       headerAction={
         <button
           onClick={() => router.push("/crm/whatsapp/new")}
-          className="h-9 px-4 rounded-full bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs"
+          className="h-9 px-4 rounded-full bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold flex items-center gap-1.5 shadow-xs"
         >
           <Plus className="w-3.5 h-3.5" />
           New Broadcast
@@ -53,19 +53,19 @@ export default function WhatsAppBroadcastsPage() {
       }
     >
       {loading ? (
-        <div className="text-center text-xs text-[#9CA3AF] py-12">Loading broadcasts...</div>
+        <div className="text-center text-sm text-[#9CA3AF] py-12">Loading broadcasts...</div>
       ) : broadcasts.length === 0 ? (
         <div className="p-12 text-center rounded-2xl bg-white border border-[#ECEEF2] space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#FFF1EB] text-[#FF6A39] mx-auto flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-[#EEF2EF] text-[#294238] mx-auto flex items-center justify-center">
             <MessageCircle className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-[#111827]">No broadcasts yet</h3>
-          <p className="text-xs text-[#6B7280] max-w-sm mx-auto">
+          <h3 className="text-lg font-bold text-[#111827]">No broadcasts yet</h3>
+          <p className="text-sm text-[#6B7280] max-w-sm mx-auto">
             Send a template-based WhatsApp message to a filtered list of leads.
           </p>
           <Link
             href="/crm/whatsapp/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold"
           >
             <Plus className="w-3.5 h-3.5" />
             Create your first broadcast
@@ -79,17 +79,17 @@ export default function WhatsAppBroadcastsPage() {
               href={`/crm/whatsapp/${b.id}`}
               className="flex items-center gap-4 p-4 hover:bg-[#F8F9FB] transition-colors"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#FFF1EB] text-[#FF6A39] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF2EF] text-[#294238] flex items-center justify-center shrink-0">
                 <MessageCircle className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-semibold text-[#111827] truncate">{b.name}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_STYLES[b.status]}`}>
+                  <span className="text-base font-semibold text-[#111827] truncate">{b.name}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${STATUS_STYLES[b.status]}`}>
                     {b.status}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 mt-1 text-[11px] text-[#9CA3AF] flex-wrap">
+                <div className="flex items-center gap-3 mt-1 text-[13px] text-[#9CA3AF] flex-wrap">
                   <span className="truncate">Template: {b.templateName}</span>
                   <span className="flex items-center gap-1">
                     <Users className="w-3 h-3" />

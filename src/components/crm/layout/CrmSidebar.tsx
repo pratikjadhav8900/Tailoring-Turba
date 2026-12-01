@@ -89,10 +89,10 @@ export const CrmSidebar: React.FC<CrmSidebarProps> = ({ employee, onCloseMobile 
             />
           </div>
           <div>
-            <span className="font-bold text-sm tracking-tight text-[#111827] font-sans block leading-none">
+            <span className="font-bold text-base tracking-tight text-[#111827] font-sans block leading-none">
               Tailoring Turba
             </span>
-            <span className="text-[10px] font-bold text-[#FF6A39] uppercase tracking-wider block mt-1 leading-none">
+            <span className="text-xs font-bold text-[#294238] uppercase tracking-wider block mt-1 leading-none">
               SALES CRM
             </span>
           </div>
@@ -101,7 +101,7 @@ export const CrmSidebar: React.FC<CrmSidebarProps> = ({ employee, onCloseMobile 
 
       <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
         <div>
-          <div className="text-[11px] font-medium text-[#9CA3AF] px-3 mb-2.5">
+          <div className="text-[13px] font-medium text-[#9CA3AF] px-3 mb-2.5">
             Main Menu
           </div>
           <nav className="space-y-1">
@@ -110,17 +110,17 @@ export const CrmSidebar: React.FC<CrmSidebarProps> = ({ employee, onCloseMobile 
                 key={item.label}
                 href={item.href}
                 onClick={onCloseMobile}
-                className={`relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`relative flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold transition-all ${
                   item.isActive
-                    ? "text-[#111827] bg-[#F4F6F9]"
-                    : "text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]"
+                    ? "text-[#171916] bg-[#EEF2EF]"
+                    : "text-[#6B7280] hover:text-[#171916] hover:bg-[#F6F7F4]"
                 }`}
               >
                 {item.isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[#FF6A39] rounded-r-full" />
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[#294238] rounded-r-full" />
                 )}
                 <div className="flex items-center gap-3">
-                  <span className={item.isActive ? "text-[#FF6A39]" : "text-[#9CA3AF]"}>
+                  <span className={item.isActive ? "text-[#294238]" : "text-[#9CA3AF]"}>
                     {item.icon}
                   </span>
                   <span>{item.label}</span>
@@ -131,7 +131,7 @@ export const CrmSidebar: React.FC<CrmSidebarProps> = ({ employee, onCloseMobile 
         </div>
 
         <div>
-          <div className="text-[11px] font-medium text-[#9CA3AF] px-3 mb-2.5">
+          <div className="text-[13px] font-medium text-[#9CA3AF] px-3 mb-2.5">
             Other
           </div>
           <nav className="space-y-1">
@@ -140,7 +140,7 @@ export const CrmSidebar: React.FC<CrmSidebarProps> = ({ employee, onCloseMobile 
                 key={item.label}
                 href={item.href}
                 onClick={onCloseMobile}
-                className="relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]"
+                className="relative flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold transition-all text-[#6B7280] hover:text-[#171916] hover:bg-[#F6F7F4]"
               >
                 <div className="flex items-center gap-3">
                   <span className="text-[#9CA3AF]">{item.icon}</span>
@@ -153,27 +153,27 @@ export const CrmSidebar: React.FC<CrmSidebarProps> = ({ employee, onCloseMobile 
       </div>
 
       <div className="p-4 border-t border-[#ECEEF2] shrink-0 bg-white">
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FFF1EB] via-[#FFF6F2] to-[#FDF3FA] border border-[#FFE1D1] relative overflow-hidden">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#F3F0E8] via-[#EEF2EF] to-[#E6EDE8] border border-[#D3DDD6] relative overflow-hidden">
           <div className="flex items-start justify-between mb-2.5">
             <div>
-              <div className="font-bold text-xs text-[#111827] leading-snug">
+              <div className="font-bold text-sm text-[#171916] leading-snug">
                 {employee?.name || "Sales Rep"}
               </div>
-              <div className="text-[10px] text-[#6B7280] mt-0.5">
+              <div className="text-xs text-[#6B7280] mt-0.5">
                 {employee?.employeeCode || ""}
               </div>
             </div>
-            <div className="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center shadow-md">
+            <div className="w-7 h-7 rounded-full bg-[#294238] text-white flex items-center justify-center shadow-md">
               <Rocket className="w-3.5 h-3.5" />
             </div>
           </div>
 
           <button
             onClick={() => signOut({ callbackUrl: "/crm/login" })}
-            className="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-[#FAFAFA] text-[#111827] text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs border border-white transition-all cursor-pointer"
+            className="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-[#FAFAFA] text-[#111827] text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs border border-white transition-all cursor-pointer"
           >
             <span>Sign Out</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#FF6A39]" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#294238]" />
           </button>
         </div>
       </div>

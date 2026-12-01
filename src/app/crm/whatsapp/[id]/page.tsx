@@ -65,7 +65,7 @@ export default function WhatsAppBroadcastDetailPage() {
   if (loading || !broadcast) {
     return (
       <CrmLayout pageTitle="Broadcast">
-        <div className="text-sm text-[#9CA3AF]">Loading...</div>
+        <div className="text-base text-[#9CA3AF]">Loading...</div>
       </CrmLayout>
     );
   }
@@ -80,7 +80,7 @@ export default function WhatsAppBroadcastDetailPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.push("/crm/whatsapp")}
-            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] text-[#4B5563] hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back
@@ -89,7 +89,7 @@ export default function WhatsAppBroadcastDetailPage() {
             <button
               onClick={handleSendMore}
               disabled={sendingMore}
-              className="h-9 px-4 rounded-full bg-[#00A86B] hover:bg-[#00925d] text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
+              className="h-9 px-4 rounded-full bg-[#00A86B] hover:bg-[#00925d] text-white text-sm font-semibold flex items-center gap-1.5 disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               {sendingMore ? "Sending..." : `Send more now (${pendingCount} left)`}
@@ -101,16 +101,16 @@ export default function WhatsAppBroadcastDetailPage() {
       <div className="space-y-4">
         <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${BROADCAST_STATUS_STYLES[broadcast.status]}`}>
+            <span className={`px-2.5 py-1 rounded-full text-sm font-semibold border ${BROADCAST_STATUS_STYLES[broadcast.status]}`}>
               {broadcast.status}
             </span>
-            <span className="text-xs text-[#9CA3AF]">{broadcast.recipientCount} total recipients</span>
+            <span className="text-sm text-[#9CA3AF]">{broadcast.recipientCount} total recipients</span>
           </div>
           <div className="grid grid-cols-5 gap-2">
             {["PENDING", "SENT", "DELIVERED", "READ", "FAILED"].map((s) => (
               <div key={s} className={`p-3 rounded-xl text-center border ${STATUS_STYLES[s]}`}>
-                <div className="text-lg font-bold">{statusCounts[s] || 0}</div>
-                <div className="text-[10px] font-semibold uppercase">{s}</div>
+                <div className="text-xl font-bold">{statusCounts[s] || 0}</div>
+                <div className="text-xs font-semibold uppercase">{s}</div>
               </div>
             ))}
           </div>
@@ -132,13 +132,13 @@ export default function WhatsAppBroadcastDetailPage() {
               <div key={r.id} className="flex items-center gap-3 p-3.5">
                 {icon}
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-[#111827]">{r.name}</div>
-                  <div className="text-[11px] text-[#9CA3AF]">{r.phone}</div>
+                  <div className="text-base font-semibold text-[#111827]">{r.name}</div>
+                  <div className="text-[13px] text-[#9CA3AF]">{r.phone}</div>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_STYLES[r.status]}`}>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${STATUS_STYLES[r.status]}`}>
                   {r.status}
                 </span>
-                {r.errorMessage && <span className="text-[11px] text-[#DC2626] max-w-xs truncate">{r.errorMessage}</span>}
+                {r.errorMessage && <span className="text-[13px] text-[#DC2626] max-w-xs truncate">{r.errorMessage}</span>}
               </div>
             );
           })}

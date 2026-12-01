@@ -38,12 +38,12 @@ interface Props {
 }
 
 const chipCls = (active: boolean) =>
-  `px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
-    active ? "bg-[#FF6A39] border-[#FF6A39] text-white" : "bg-white border-[#E5E8ED] text-[#6B7280] hover:border-[#FF6A39]"
+  `px-2.5 py-1 rounded-full text-[13px] font-semibold border transition-colors ${
+    active ? "bg-[#294238] border-[#294238] text-white" : "bg-white border-[#E5E8ED] text-[#6B7280] hover:border-[#294238]"
   }`;
 
 const inputCls =
-  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#FF6A39] focus:ring-2 focus:ring-[#FF6A39]/20 outline-none";
+  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-base text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none";
 
 export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filters, onApply, salesReps }) => {
   const [draft, setDraft] = useState<AdvancedFilters>(filters);
@@ -66,7 +66,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
       <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={onClose} />
       <div className="relative z-10 w-full max-w-sm bg-white h-full shadow-2xl overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#ECEEF2] sticky top-0 bg-white z-10">
-          <h2 className="text-sm font-bold text-[#111827]">Advanced Filters</h2>
+          <h2 className="text-base font-bold text-[#111827]">Advanced Filters</h2>
           <button onClick={onClose} className="text-[#9CA3AF] hover:text-[#111827]">
             <X className="w-4 h-4" />
           </button>
@@ -74,7 +74,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
 
         <div className="p-5 space-y-5">
           <div>
-            <div className="text-xs font-semibold text-[#374151] mb-2">Lead Stage</div>
+            <div className="text-sm font-semibold text-[#374151] mb-2">Lead Stage</div>
             <div className="flex flex-wrap gap-1.5">
               {LEAD_STAGE_ORDER.map((stage) => (
                 <button key={stage} type="button" onClick={() => toggleArrayValue("statuses", stage)} className={chipCls(draft.statuses.includes(stage))}>
@@ -85,7 +85,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-[#374151] mb-2">Lead Quality</div>
+            <div className="text-sm font-semibold text-[#374151] mb-2">Lead Quality</div>
             <div className="flex gap-1.5">
               {["HOT", "WARM", "COLD"].map((q) => (
                 <button
@@ -101,7 +101,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-[#374151] mb-2">Lead Source</div>
+            <div className="text-sm font-semibold text-[#374151] mb-2">Lead Source</div>
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => (
                 <button key={value} type="button" onClick={() => toggleArrayValue("sources", value)} className={chipCls(draft.sources.includes(value))}>
@@ -112,7 +112,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#374151] mb-1.5">Lead Owner</label>
+            <label className="block text-sm font-semibold text-[#374151] mb-1.5">Lead Owner</label>
             <select className={inputCls} value={draft.assignedToId} onChange={(e) => setDraft((d) => ({ ...d, assignedToId: e.target.value }))}>
               <option value="">Any owner</option>
               <option value="unassigned">Unassigned</option>
@@ -126,27 +126,27 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#374151] mb-1.5">Created From</label>
+              <label className="block text-sm font-semibold text-[#374151] mb-1.5">Created From</label>
               <input type="date" className={inputCls} value={draft.dateFrom} onChange={(e) => setDraft((d) => ({ ...d, dateFrom: e.target.value }))} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#374151] mb-1.5">Created To</label>
+              <label className="block text-sm font-semibold text-[#374151] mb-1.5">Created To</label>
               <input type="date" className={inputCls} value={draft.dateTo} onChange={(e) => setDraft((d) => ({ ...d, dateTo: e.target.value }))} />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#374151] mb-1.5">Min. Quantity</label>
+            <label className="block text-sm font-semibold text-[#374151] mb-1.5">Min. Quantity</label>
             <input type="number" min={0} className={inputCls} value={draft.minQuantity} onChange={(e) => setDraft((d) => ({ ...d, minQuantity: e.target.value }))} placeholder="e.g. 500" />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#374151] mb-1.5">Min. Expected Value (₹)</label>
+            <label className="block text-sm font-semibold text-[#374151] mb-1.5">Min. Expected Value (₹)</label>
             <input type="number" min={0} className={inputCls} value={draft.minExpectedValue} onChange={(e) => setDraft((d) => ({ ...d, minExpectedValue: e.target.value }))} placeholder="e.g. 100000" />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#374151] mb-1.5">No Activity In (days)</label>
+            <label className="block text-sm font-semibold text-[#374151] mb-1.5">No Activity In (days)</label>
             <input type="number" min={0} className={inputCls} value={draft.noActivityDays} onChange={(e) => setDraft((d) => ({ ...d, noActivityDays: e.target.value }))} placeholder="e.g. 7" />
           </div>
         </div>
@@ -158,7 +158,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
               setDraft(EMPTY_FILTERS);
               onApply(EMPTY_FILTERS);
             }}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-[#4B5563] hover:bg-[#F4F6F9]"
+            className="px-4 py-2 rounded-lg text-sm font-semibold text-[#4B5563] hover:bg-[#F4F6F9]"
           >
             Reset
           </button>
@@ -168,7 +168,7 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
               onApply(draft);
               onClose();
             }}
-            className="flex-1 px-4 py-2 rounded-lg bg-[#FF6A39] hover:bg-[#E85A2A] text-white text-xs font-semibold"
+            className="flex-1 px-4 py-2 rounded-lg bg-[#294238] hover:bg-[#1F332B] text-white text-sm font-semibold"
           >
             Apply Filters
           </button>
