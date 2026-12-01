@@ -136,6 +136,8 @@ const providersList: any[] = [
         }
       });
 
+      let activeEmployee: { id: string } | null = null;
+
       // If user not found directly by email/phone, check if searchIdentifier is an Employee Code (e.g. TT001, EMP-001)
       if (!user) {
         const emp = await prisma.employee.findFirst({
@@ -147,7 +149,19 @@ const providersList: any[] = [
         });
         if (emp?.user) {
           user = emp.user;
+          activeEmployee = { id: emp.id };
         }
+      } else if (user.role === "EMPLOYEE" || user.role === "ADMIN" || user.role === "SUPER_ADMIN") {
+        activeEmployee = await prisma.employee.findFirst({
+          where: {
+            isActive: true,
+            OR: [
+              { userId: user.id },
+              ...(user.email ? [{ email: { equals: user.email, mode: "insensitive" as const } }] : []),
+            ],
+          },
+          select: { id: true },
+        });
       }
 
       if (!user || !user.password) {
@@ -163,8 +177,10 @@ const providersList: any[] = [
         throw new InvalidCredentialsError();
       }
 
-      // SECURITY: Block unverified login attempts
-      if (user.email && !user.emailVerified) {
+      // SECURITY: Block unverified customer login attempts, while allowing active
+      // management-provisioned Employee accounts (seeded staff do not go through
+      // customer email-verification signup).
+      if (user.email && !user.emailVerified && !activeEmployee) {
         throw new EmailNotVerifiedError();
       }
       if (user.phone && !user.phoneVerified && !user.email) {

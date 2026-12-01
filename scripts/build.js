@@ -18,6 +18,15 @@ try {
       stdio: 'inherit',
       env: { ...process.env, DATABASE_URL: migrationDbUrl },
     });
+
+    console.log('👥 Ensuring core staff accounts exist (production)...');
+    execSync(
+      'npx tsx -e "import { ensureCoreEmployees } from \'./prisma/seeds/employees\'; ensureCoreEmployees().catch((e) => { console.error(e); process.exit(1); });"',
+      {
+        stdio: 'inherit',
+        env: { ...process.env, DATABASE_URL: migrationDbUrl },
+      }
+    );
   }
 
   // 3. Build Next.js

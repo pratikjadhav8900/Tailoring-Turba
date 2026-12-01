@@ -49,8 +49,17 @@ export const ImportLeadsModal: React.FC<ImportLeadsModalProps> = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ csv: csvText, defaultSource, defaultAssignedToId: assignedToId || undefined }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Import failed");
+      const rawText = await res.text();
+      let data: any = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = null;
+        }
+      }
+      if (!res.ok) throw new Error(data?.error || `Import failed (HTTP ${res.status})`);
+      if (!data) throw new Error("Empty response from server");
       setResult(data);
       toast.success(`Imported ${data.created} of ${data.totalRows} rows`);
       onImported();

@@ -26,6 +26,7 @@ export async function getAuthenticatedCrmUser(): Promise<AuthenticatedCrmContext
 
   const userId = session.user.id;
   const userEmail = session.user.email || "";
+  const userName = session.user.name || "Employee";
   const userRole = (session.user as { role?: string })?.role || "USER";
 
   const isStaffRole = userRole === "EMPLOYEE" || userRole === "ADMIN" || userRole === "SUPER_ADMIN";
@@ -34,13 +35,38 @@ export async function getAuthenticatedCrmUser(): Promise<AuthenticatedCrmContext
   let employeeRecord = await prisma.employee.findUnique({ where: { userId } });
 
   if (!employeeRecord && userEmail) {
-    employeeRecord = await prisma.employee.findUnique({ where: { email: userEmail } });
+    employeeRecord = await prisma.employee.findFirst({
+      where: { email: { equals: userEmail, mode: "insensitive" } },
+    });
     if (employeeRecord && !employeeRecord.userId) {
       employeeRecord = await prisma.employee.update({
         where: { id: employeeRecord.id },
         data: { userId },
       });
     }
+  }
+
+  // Mirror src/lib/ops/auth.ts: auto-provision an Employee profile for ADMIN/SUPER_ADMIN
+  // users (e.g. Google OAuth logins) who don't have one yet so they aren't locked out of /crm.
+  if (!employeeRecord && userEmail && (userRole === "ADMIN" || userRole === "SUPER_ADMIN")) {
+    let count = await prisma.employee.count();
+    let employeeCode = `EMP-${String(count + 1).padStart(3, "0")}`;
+    while (await prisma.employee.findUnique({ where: { employeeCode } })) {
+      count++;
+      employeeCode = `EMP-${String(count + 1).padStart(3, "0")}`;
+    }
+
+    employeeRecord = await prisma.employee.create({
+      data: {
+        employeeCode,
+        name: userName,
+        email: userEmail,
+        roleTitle: userRole === "SUPER_ADMIN" ? "Operations Lead / Founder" : "Operations Manager",
+        department: "SALES",
+        isActive: true,
+        userId,
+      },
+    });
   }
 
   if (!employeeRecord || !employeeRecord.isActive) {

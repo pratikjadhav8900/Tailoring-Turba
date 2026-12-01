@@ -51,98 +51,130 @@ export const CORE_EMPLOYEES = [
   },
 ];
 
-export async function seedEmployees() {
+export async function seedEmployees(options?: { preserveExisting?: boolean }) {
+  const preserveExisting = options?.preserveExisting ?? false;
   console.log('Synchronizing Tailoring Turba 5 core team members...');
 
-  // Remove the temporary EMP-001 if it exists
-  const tempEmp = await prisma.employee.findUnique({ where: { employeeCode: 'EMP-001' } });
-  if (tempEmp) {
-    await prisma.employee.delete({ where: { id: tempEmp.id } });
-    if (tempEmp.userId) {
-      await prisma.user.delete({ where: { id: tempEmp.userId } }).catch(() => {});
-    }
-  }
+  try {
+    for (const emp of CORE_EMPLOYEES) {
+      const existing = await prisma.employee.findUnique({
+        where: { employeeCode: emp.employeeCode },
+        include: { user: true },
+      });
 
-  for (const emp of CORE_EMPLOYEES) {
-    const hashedPassword = await bcrypt.hash(emp.defaultPassword, 10);
+      if (existing) {
+        if (existing.userId) {
+          if (preserveExisting) {
+            if (existing.user && !existing.user.emailVerified) {
+              await prisma.user.update({
+                where: { id: existing.userId },
+                data: { emailVerified: new Date() },
+              });
+            }
+          } else {
+            // Update User — deliberately NOT touching `password` here.
+            await prisma.user.update({
+              where: { id: existing.userId },
+              data: {
+                name: emp.name,
+                email: emp.email,
+                role: emp.role,
+                phone: emp.phone,
+                emailVerified: existing.user?.emailVerified ?? new Date(),
+              },
+            });
+          }
+        } else {
+          const hashedPassword = await bcrypt.hash(emp.defaultPassword, 10);
+          const existingUser = await prisma.user.findFirst({
+            where: { email: { equals: emp.email, mode: 'insensitive' } },
+          });
+          const linkedUser = existingUser
+            ? await prisma.user.update({
+                where: { id: existingUser.id },
+                data: {
+                  role: emp.role,
+                  emailVerified: existingUser.emailVerified ?? new Date(),
+                  ...(!existingUser.password ? { password: hashedPassword } : {}),
+                },
+              })
+            : await prisma.user.create({
+                data: {
+                  name: emp.name,
+                  email: emp.email,
+                  role: emp.role,
+                  phone: emp.phone,
+                  password: hashedPassword,
+                  emailVerified: new Date(),
+                },
+              });
+          await prisma.employee.update({
+            where: { id: existing.id },
+            data: { userId: linkedUser.id },
+          });
+        }
 
-    // Find existing employee by code
-    const existing = await prisma.employee.findUnique({
-      where: { employeeCode: emp.employeeCode },
-      include: { user: true },
-    });
+        if (!preserveExisting) {
+          await prisma.employee.update({
+            where: { id: existing.id },
+            data: {
+              name: emp.name,
+              email: emp.email,
+              phone: emp.phone,
+              roleTitle: emp.roleTitle,
+              isActive: true,
+            },
+          });
+        }
 
-    if (existing) {
-      // Update User — deliberately NOT touching `password` here. Re-running this seed
-      // (e.g. an unrelated deploy step) used to silently reset an already-rotated
-      // production password back to the hardcoded default on every run. Password is
-      // only ever set below, on first creation of the account.
-      if (existing.userId) {
-        await prisma.user.update({
-          where: { id: existing.userId },
-          data: {
-            name: emp.name,
-            email: emp.email,
-            role: emp.role,
-            phone: emp.phone,
-          },
-        });
+        console.log(`✓ Synchronized ${emp.employeeCode}: ${emp.name} (${emp.roleTitle})`);
       } else {
-        const newUser = await prisma.user.create({
+        const hashedPassword = await bcrypt.hash(emp.defaultPassword, 10);
+        const existingUser = await prisma.user.findFirst({
+          where: { email: { equals: emp.email, mode: 'insensitive' } },
+        });
+        const user = existingUser
+          ? await prisma.user.update({
+              where: { id: existingUser.id },
+              data: {
+                role: emp.role,
+                emailVerified: existingUser.emailVerified ?? new Date(),
+                ...(!existingUser.password ? { password: hashedPassword } : {}),
+              },
+            })
+          : await prisma.user.create({
+              data: {
+                name: emp.name,
+                email: emp.email,
+                role: emp.role,
+                phone: emp.phone,
+                password: hashedPassword,
+                emailVerified: new Date(),
+              },
+            });
+
+        await prisma.employee.create({
           data: {
+            employeeCode: emp.employeeCode,
             name: emp.name,
             email: emp.email,
-            role: emp.role,
             phone: emp.phone,
-            password: hashedPassword,
+            roleTitle: emp.roleTitle,
+            isActive: true,
+            userId: user.id,
           },
         });
-        await prisma.employee.update({
-          where: { id: existing.id },
-          data: { userId: newUser.id },
-        });
+
+        console.log(`✓ Created ${emp.employeeCode}: ${emp.name} (${emp.roleTitle})`);
       }
-
-      // Update Employee record
-      await prisma.employee.update({
-        where: { id: existing.id },
-        data: {
-          name: emp.name,
-          email: emp.email,
-          phone: emp.phone,
-          roleTitle: emp.roleTitle,
-          isActive: true,
-        },
-      });
-
-      console.log(`✓ Synchronized ${emp.employeeCode}: ${emp.name} (${emp.roleTitle})`);
-    } else {
-      // Create new
-      const user = await prisma.user.create({
-        data: {
-          name: emp.name,
-          email: emp.email,
-          role: emp.role,
-          phone: emp.phone,
-          password: hashedPassword,
-        },
-      });
-
-      await prisma.employee.create({
-        data: {
-          employeeCode: emp.employeeCode,
-          name: emp.name,
-          email: emp.email,
-          phone: emp.phone,
-          roleTitle: emp.roleTitle,
-          isActive: true,
-          userId: user.id,
-        },
-      });
-
-      console.log(`✓ Created ${emp.employeeCode}: ${emp.name} (${emp.roleTitle})`);
     }
-  }
 
-  console.log('All 5 core team members synchronized.');
+    console.log('All 5 core team members synchronized.');
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+export async function ensureCoreEmployees() {
+  await seedEmployees({ preserveExisting: true });
 }

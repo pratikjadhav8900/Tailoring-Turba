@@ -46,7 +46,14 @@ function CrmLoginForm() {
       });
 
       if (res?.error) {
-        setError("Invalid User ID or password.");
+        const code = (res as { code?: string }).code || res.error;
+        if (code === "email_not_verified") {
+          setError("This account's email address is not verified yet.");
+        } else if (code === "rate_limit_exceeded") {
+          setError("Too many login attempts. Please wait 15 minutes and try again.");
+        } else {
+          setError("Invalid User ID or password.");
+        }
         setLoading(false);
         return;
       }
