@@ -69,7 +69,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
     if (body.status !== undefined && body.status !== existing.status) {
       data.status = body.status;
-      if (["INTERESTED", "NOT_INTERESTED"].includes(body.status)) {
+      if (["DNP", "INTERESTED", "NOT_INTERESTED", "CONVERTED", "CLOSED"].includes(body.status)) {
         data.lastContactedAt = new Date();
       }
       activityLogs.push({
@@ -77,7 +77,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         note: `Status changed from ${existing.status} to ${body.status}`,
         metadata: { from: existing.status, to: body.status },
       });
-      if (body.status === "CONVERTED") {
+      if (["CONVERTED", "CLOSED"].includes(body.status) && !existing.convertedAt) {
         data.convertedAt = new Date();
       }
     }

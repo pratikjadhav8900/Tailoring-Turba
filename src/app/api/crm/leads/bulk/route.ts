@@ -45,16 +45,24 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "status") {
+      const targetStatus = String(value || "");
+      const updateData: any = { status: targetStatus };
+      if (["DNP", "INTERESTED", "NOT_INTERESTED", "CONVERTED", "CLOSED"].includes(targetStatus)) {
+        updateData.lastContactedAt = new Date();
+      }
+      if (["CONVERTED", "CLOSED"].includes(targetStatus)) {
+        updateData.convertedAt = new Date();
+      }
       await prisma.$transaction(async (tx) => {
         await tx.lead.updateMany({
           where: { id: { in: leadIds } },
-          data: { status: value as any },
+          data: updateData,
         });
         await tx.leadActivity.createMany({
           data: leadIds.map((leadId) => ({
             leadId,
             type: "STATUS_CHANGE" as const,
-            note: `Bulk status change to ${value} by ${auth.context.employee.name}`,
+            note: `Bulk status change to ${targetStatus} by ${auth.context.employee.name}`,
             employeeId: auth.context.employee.id,
             employeeName: auth.context.employee.name,
           })),

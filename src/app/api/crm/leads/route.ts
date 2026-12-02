@@ -57,6 +57,10 @@ export async function GET(req: NextRequest) {
     if (source) where.source = source;
     if (sources.length > 0) where.source = { in: sources };
     if (assignedToId) where.assignedToId = assignedToId === "unassigned" ? null : assignedToId;
+    if (searchParams.get("untouched") === "1") {
+      where.lastContactedAt = null;
+      where.status = "NEW_LEAD";
+    }
 
     if (quality === "HOT") where.score = { gte: 8 };
     else if (quality === "WARM") where.score = { gte: 4, lt: 8 };

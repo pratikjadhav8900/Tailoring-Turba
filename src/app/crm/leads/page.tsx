@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
 import { AddLeadModal } from "@/components/crm/leads/AddLeadModal";
@@ -77,10 +78,25 @@ function countActiveFilters(f: AdvancedFilters) {
   );
 }
 
-export default function CrmLeadsPage() {
-  const [tab, setTab] = useState("all");
+function CrmLeadsContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab");
+  const initialStatus = searchParams.get("status");
+  const initialSource = searchParams.get("source");
+  const initialAssignedToId = searchParams.get("assignedToId");
+  const initialUntouched = searchParams.get("untouched") === "1";
+
+  const [tab, setTab] = useState(
+    initialTab && TABS.some((t) => t.key === initialTab) ? initialTab : "all"
+  );
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<AdvancedFilters>(EMPTY_FILTERS);
+  const [untouchedOnly, setUntouchedOnly] = useState(initialUntouched);
+  const [filters, setFilters] = useState<AdvancedFilters>(() => ({
+    ...EMPTY_FILTERS,
+    statuses: initialStatus ? [initialStatus] : [],
+    sources: initialSource ? [initialSource] : [],
+    assignedToId: initialAssignedToId || "",
+  }));
   const [showFiltersDrawer, setShowFiltersDrawer] = useState(false);
   const [leads, setLeads] = useState<CrmLead[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -157,6 +173,7 @@ export default function CrmLeadsPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams({ tab, page: String(page), limit: "25" });
+      if (untouchedOnly) params.set("untouched", "1");
       if (search.trim()) params.set("search", search.trim());
       filters.statuses.forEach((s) => params.append("statuses", s));
       filters.sources.forEach((s) => params.append("sources", s));
@@ -179,7 +196,7 @@ export default function CrmLeadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [tab, page, search, filters]);
+  }, [tab, untouchedOnly, page, search, filters]);
 
   useEffect(() => {
     fetchLeads();
@@ -193,7 +210,7 @@ export default function CrmLeadsPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [tab, search, filters]);
+  }, [tab, untouchedOnly, search, filters]);
 
   const toggleSelectAll = () => {
     if (selected.size === leads.length) {
@@ -278,9 +295,12 @@ export default function CrmLeadsPage() {
           {TABS.map((t) => (
             <button
               key={t.key}
-              onClick={() => setTab(t.key)}
+              onClick={() => {
+                setUntouchedOnly(false);
+                setTab(t.key);
+              }}
               className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                tab === t.key
+                tab === t.key && !untouchedOnly
                   ? "border-[#294238] text-[#111827]"
                   : "border-transparent text-[#9CA3AF] hover:text-[#4B5563]"
               }`}
@@ -288,6 +308,15 @@ export default function CrmLeadsPage() {
               {t.label}
             </button>
           ))}
+          {untouchedOnly && (
+            <button
+              type="button"
+              onClick={() => setUntouchedOnly(false)}
+              className="ml-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#EEF2EF] text-[#294238] border border-[#D3DDD6] whitespace-nowrap"
+            >
+              Untouched Only ×
+            </button>
+          )}
         </div>
 
         {/* Search + filter row */}
@@ -547,9 +576,20 @@ export default function CrmLeadsPage() {
         isOpen={showFiltersDrawer}
         onClose={() => setShowFiltersDrawer(false)}
         filters={filters}
-        onApply={setFilters}
+        onApply={(next) => {
+          setUntouchedOnly(false);
+          setFilters(next);
+        }}
         salesReps={salesReps}
       />
     </CrmLayout>
+  );
+}
+
+export default function CrmLeadsPage() {
+  return (
+    <Suspense fallback={null}>
+      <CrmLeadsContent />
+    </Suspense>
   );
 }
