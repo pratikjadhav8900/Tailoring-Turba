@@ -2,10 +2,18 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireCrmAuth } from "@/lib/crm/auth";
 import { prisma } from "@/lib/prisma";
-import { parseCsv } from "@/lib/crm/csv";
+import { parseCsvWithHeaders } from "@/lib/crm/csv";
+import {
+  autoMapCsvHeaders,
+  extractLeadFromCsvRow,
+  IMPORT_FIELD_OPTIONS,
+  type CrmImportField,
+} from "@/lib/crm/lead-import";
 import type { LeadSource, Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+const VALID_IMPORT_FIELDS = new Set<CrmImportField>(IMPORT_FIELD_OPTIONS.map((o) => o.value));
 
 const VALID_SOURCES: LeadSource[] = [
   "META_ADS",
@@ -26,22 +34,33 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { csv, defaultSource = "OLD_CUSTOMER_DATA", defaultAssignedToId } = body as {
+    const { csv, defaultSource = "OLD_CUSTOMER_DATA", defaultAssignedToId, columnMapping } = body as {
       csv: string;
       defaultSource?: string;
       defaultAssignedToId?: string;
+      columnMapping?: Record<string, CrmImportField>;
     };
 
     if (!csv || typeof csv !== "string") {
       return NextResponse.json({ error: "CSV content is required" }, { status: 400 });
     }
 
-    const rows = parseCsv(csv);
+    const { headers, rows } = parseCsvWithHeaders(csv);
     if (rows.length === 0) {
       return NextResponse.json({ error: "No data rows found in CSV" }, { status: 400 });
     }
     if (rows.length > 5000) {
       return NextResponse.json({ error: "Import limited to 5000 rows per file" }, { status: 400 });
+    }
+
+    const effectiveMapping: Record<string, CrmImportField> = autoMapCsvHeaders(headers, rows.slice(0, 15));
+    if (columnMapping && typeof columnMapping === "object") {
+      for (const h of headers) {
+        const requested = columnMapping[h];
+        if (requested && VALID_IMPORT_FIELDS.has(requested)) {
+          effectiveMapping[h] = requested;
+        }
+      }
     }
 
     const source = VALID_SOURCES.includes(defaultSource as LeadSource)
@@ -54,30 +73,26 @@ export async function POST(req: NextRequest) {
     const activityBatch: Prisma.LeadActivityCreateManyInput[] = [];
 
     for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      const name = r.name || r["customer"] || r["customer name"] || "";
-      const phone = r.phone || r["phone number"] || r.mobile || "";
-      const email = r.email || "";
-
-      if (!name.trim() && !phone.trim()) {
+      const extracted = extractLeadFromCsvRow(rows[i], effectiveMapping);
+      if (!extracted) {
         skipped++;
-        errors.push(`Row ${i + 2}: missing both name and phone, skipped`);
+        errors.push(`Row ${i + 2}: missing name, company, and phone, skipped`);
         continue;
       }
 
       const id = crypto.randomUUID();
-      const parsedQty = r.quantity ? Number(r.quantity) : NaN;
 
       leadBatch.push({
         id,
-        name: name.trim() || phone.trim(),
-        email: email.trim() || null,
-        phone: phone.trim() || null,
-        companyName: r.company || r["company name"] || null,
-        city: r.city || null,
-        requirements: r.requirements || r.notes || null,
-        quantity: Number.isFinite(parsedQty) && parsedQty > 0 ? Math.round(parsedQty) : null,
-        notes: r.notes || null,
+        name: extracted.name,
+        email: extracted.email,
+        phone: extracted.phone,
+        companyName: extracted.companyName,
+        city: extracted.city,
+        requirements: extracted.requirements,
+        quantity: extracted.quantity,
+        expectedValue: extracted.expectedValue,
+        notes: extracted.notes,
         source,
         sourceDetail: "CSV Import",
         assignedToId: defaultAssignedToId || null,
