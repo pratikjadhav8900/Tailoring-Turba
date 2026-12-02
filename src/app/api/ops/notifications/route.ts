@@ -81,11 +81,31 @@ export async function GET(req: NextRequest) {
 
     const isWorker = isWorkerRole(employee);
 
-    // Fetch recent notifications
-    const allNotifications = await prisma.opsNotification.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
+    // Fetch recent notifications & pending assigned task counts in parallel
+    const [allNotifications, pendingSalesTasksCount, pendingWorkerTasksCount] = await Promise.all([
+      prisma.opsNotification.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 100,
+      }),
+      prisma.leadTask.count({
+        where: {
+          assignedToId: employeeId,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+        },
+      }),
+      prisma.productionStageExecution.count({
+        where: {
+          employeeId,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+          NOT: [
+            {
+              stage: "NEW_ORDER",
+              notes: { contains: "Order created via Turba Ops" },
+            },
+          ],
+        },
+      }),
+    ]);
 
     // Filter strictly based on employee role. CRM cross-department task
     // notifications bypass the worker/management split entirely — they're
@@ -141,7 +161,12 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    return NextResponse.json({ notifications: items, unreadCount });
+    return NextResponse.json({
+      notifications: items,
+      unreadCount,
+      pendingSalesTasksCount,
+      pendingWorkerTasksCount,
+    });
   } catch (error: any) {
     console.error("[OPS_GET_NOTIFICATIONS_ERROR]", error);
     return NextResponse.json({ error: "Failed to fetch notifications." }, { status: 500 });

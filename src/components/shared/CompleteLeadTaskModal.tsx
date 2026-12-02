@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Paperclip, Loader2, AlertCircle, FileText, ExternalLink } from "lucide-react";
+import { Check, Paperclip, Loader2, AlertCircle, FileText } from "lucide-react";
+import { TaskAttachmentLinks } from "@/components/shared/TaskAttachmentLinks";
 
 interface CompleteLeadTaskModalProps {
   isOpen: boolean;
@@ -17,19 +18,11 @@ interface CompleteLeadTaskModalProps {
   patchEndpoint: string;
 }
 
-function attachmentFileName(url: string): string {
-  try {
-    const path = new URL(url).pathname;
-    return path.split("/").pop() || "attachment";
-  } catch {
-    return "attachment";
-  }
-}
-
 export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
+  taskId,
   taskTitle,
   taskType,
   existingAttachments,
@@ -43,7 +36,8 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
 
   if (!isOpen) return null;
 
-  const attachmentRequired = taskType === "SEND_QUOTATION" && existingAttachments.length === 0;
+  const isQuotation = taskType === "SEND_QUOTATION";
+  const attachmentRequired = isQuotation && existingAttachments.length === 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,16 +90,16 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
       <div className="w-full max-w-md bg-white border border-[#E5E7EB] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#ECEEF2] flex items-center justify-between shrink-0 bg-emerald-50/50">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
               <Check className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <h4 className="text-sm font-bold text-[#111827]">Complete: {taskTitle}</h4>
+            <h4 className="text-sm font-bold text-[#111827] truncate">Complete: {taskTitle}</h4>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB] flex items-center justify-center"
+            className="w-7 h-7 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB] flex items-center justify-center shrink-0"
           >
             ✕
           </button>
@@ -124,26 +118,17 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Already attached
               </span>
-              {existingAttachments.map((url) => (
-                <a
-                  key={url}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 p-2 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-[#374151] hover:text-[#294238] hover:border-[#D3DDD6] transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate flex-1">{attachmentFileName(url)}</span>
-                  <ExternalLink className="w-3 h-3 shrink-0" />
-                </a>
-              ))}
+              <TaskAttachmentLinks taskId={taskId} attachments={existingAttachments} accent="ops" />
             </div>
           )}
 
           <div>
             <label className="block text-xs font-bold text-[#374151] mb-1.5 flex items-center gap-1.5">
               <Paperclip className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Attach file{attachmentRequired ? "" : " (optional)"}</span>
+              <span>
+                {isQuotation ? "Upload Quotation PDF" : "Attach file"}
+                {attachmentRequired ? "" : " (optional)"}
+              </span>
               {attachmentRequired && (
                 <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-full border border-red-200">
                   Required
@@ -156,7 +141,19 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
               onChange={(e) => setFile(e.target.files?.[0] || null)}
               className="w-full text-xs text-[#374151] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#F4F6F9] file:text-[#374151] hover:file:bg-[#ECEEF2] border border-[#D1D5DB] rounded-xl px-2 py-1.5"
             />
-            <p className="text-[10px] text-[#9CA3AF] mt-1">PDF, PNG, JPEG, or WebP — up to 15MB.</p>
+            {file && (
+              <p className="text-[11px] font-semibold text-emerald-700 mt-1.5 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">
+                  {file.name} ({(file.size / 1024).toFixed(0)} KB)
+                </span>
+              </p>
+            )}
+            <p className="text-[10px] text-[#9CA3AF] mt-1">
+              {isQuotation
+                ? "PDF, PNG, JPEG, or WebP (up to 15MB). Sent straight to the requester in CRM for download."
+                : "PDF, PNG, JPEG, or WebP — up to 15MB."}
+            </p>
           </div>
 
           <div>
@@ -165,7 +162,7 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Anything the requester should know..."
+              placeholder="Anything the requester should know (pricing tier, validity, terms)..."
               className="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] focus:border-emerald-500 outline-none resize-none"
             />
           </div>
@@ -186,12 +183,12 @@ export const CompleteLeadTaskModal: React.FC<CompleteLeadTaskModalProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Saving...</span>
+                  <span>{file ? "Uploading & Sending..." : "Saving..."}</span>
                 </>
               ) : (
                 <>
                   <Check className="w-4 h-4 stroke-[3]" />
-                  <span>Mark Complete</span>
+                  <span>{file ? "Upload & Send to Sales" : "Mark Complete"}</span>
                 </>
               )}
             </button>

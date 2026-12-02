@@ -6,6 +6,7 @@ import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
 import { LeadTasksPanel } from "@/components/crm/leads/LeadTasksPanel";
 import { LeadTagEditor } from "@/components/crm/leads/LeadTagEditor";
+import { TaskAttachmentLinks } from "@/components/shared/TaskAttachmentLinks";
 import { LEAD_SOURCE_LABELS, LEAD_STAGE_LABELS, LEAD_STAGE_ORDER, PRODUCT_CATEGORIES } from "@/types/crm";
 import type { CrmLead, CrmEmployee, LeadStage } from "@/types/crm";
 import toast from "react-hot-toast";
@@ -400,6 +401,27 @@ export default function LeadDetailPage() {
                   </div>
                 </div>
               </div>
+              {(lead.tasks || []).some((t) => (t.attachments || []).length > 0) && (
+                <div className="p-4 rounded-xl bg-[#F7FAF8] border border-[#D3DDD6] space-y-3">
+                  <h4 className="text-sm font-bold text-[#294238] uppercase">Quotations &amp; Uploaded Task Files</h4>
+                  <div className="space-y-2.5">
+                    {(lead.tasks || [])
+                      .filter((t) => (t.attachments || []).length > 0)
+                      .map((t) => (
+                        <div key={t.id} className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-sm">
+                            <span className="font-semibold text-[#111827]">{t.title}</span>
+                            {t.assignedTo && (
+                              <span className="text-xs text-[#6B7280]">Uploaded by {t.assignedTo.name}</span>
+                            )}
+                          </div>
+                          {t.completionNotes && <p className="text-xs text-[#4B5563]">{t.completionNotes}</p>}
+                          <TaskAttachmentLinks taskId={t.id} attachments={t.attachments} accent="crm" />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
               <div>
                 <h4 className="text-sm font-bold text-[#111827] uppercase mb-2">Recent Activity</h4>
                 <ActivityFeed items={activities.slice(0, 5)} />

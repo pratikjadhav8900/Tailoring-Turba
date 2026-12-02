@@ -7,7 +7,10 @@ import { OpsCard } from "@/components/ops/ui/OpsCard";
 import { OpsButton } from "@/components/ops/ui/OpsButton";
 import { OpsLoadingState } from "@/components/ops/ui/OpsLoadingState";
 import { PunchDoneModal } from "@/components/ops/tasks/PunchDoneModal";
-import type { OpsTaskItem } from "@/types/ops";
+import { SalesTaskCard } from "@/components/ops/tasks/SalesTaskCard";
+import { CompleteLeadTaskModal } from "@/components/shared/CompleteLeadTaskModal";
+import type { OpsTaskItem, SalesTaskItem } from "@/types/ops";
+import toast from "react-hot-toast";
 import {
   Check,
   Clock,
@@ -25,10 +28,13 @@ import {
 
 export default function WorkerTasksPage() {
   const [tasks, setTasks] = useState<OpsTaskItem[]>([]);
+  const [salesTasks, setSalesTasks] = useState<SalesTaskItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterView, setFilterView] = useState<"my" | "all">("my");
   const [statusFilter, setStatusFilter] = useState<"ACTIVE" | "COMPLETED" | "ALL">("ACTIVE");
   const [selectedTaskForDone, setSelectedTaskForDone] = useState<OpsTaskItem | null>(null);
+  const [completingSalesTask, setCompletingSalesTask] = useState<SalesTaskItem | null>(null);
+  const [startingSalesTaskId, setStartingSalesTaskId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentWorkerName, setCurrentWorkerName] = useState("");
   const [currentEmployeeId, setCurrentEmployeeId] = useState("");
@@ -89,7 +95,13 @@ export default function WorkerTasksPage() {
       if (filterView === "my") params.set("myTasks", "true");
       params.set("status", statusFilter);
 
-      const res = await fetch(`/api/ops/tasks?${params.toString()}`);
+      const salesParams = new URLSearchParams({ view: "assigned", status: statusFilter });
+
+      const [res, salesRes] = await Promise.all([
+        fetch(`/api/ops/tasks?${params.toString()}`),
+        fetch(`/api/ops/sales-tasks?${salesParams.toString()}`),
+      ]);
+
       if (res.ok) {
         const data = await res.json();
         setTasks(data.tasks || []);
@@ -98,10 +110,34 @@ export default function WorkerTasksPage() {
         setCurrentEmployeeCode(data.currentEmployeeCode || "");
         setCurrentUserRole(data.currentUserRole || "");
       }
+      if (salesRes.ok) {
+        const salesData = await salesRes.json();
+        setSalesTasks(salesData.tasks || []);
+        if (salesData.currentEmployeeId) {
+          setCurrentEmployeeId((prev) => prev || salesData.currentEmployeeId);
+        }
+      }
     } catch (e) {
       console.error("Failed to load tasks", e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleStartSalesTask = async (task: SalesTaskItem) => {
+    setStartingSalesTaskId(task.id);
+    try {
+      const res = await fetch(`/api/ops/sales-tasks/${task.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "IN_PROGRESS" }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to update task");
+      fetchTasks();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update task");
+    } finally {
+      setStartingSalesTaskId(null);
     }
   };
 
@@ -119,6 +155,21 @@ export default function WorkerTasksPage() {
       (t.orderCustomer && t.orderCustomer.toLowerCase().includes(q))
     );
   });
+
+  const filteredSalesTasks =
+    filterView === "my"
+      ? salesTasks.filter((t) => {
+          if (!searchQuery.trim()) return true;
+          const q = searchQuery.toLowerCase();
+          return (
+            t.title.toLowerCase().includes(q) ||
+            t.lead.name.toLowerCase().includes(q) ||
+            (t.lead.companyName && t.lead.companyName.toLowerCase().includes(q)) ||
+            (t.description && t.description.toLowerCase().includes(q)) ||
+            (t.lead.requirements && t.lead.requirements.toLowerCase().includes(q))
+          );
+        })
+      : [];
 
   return (
     <OpsLayout
@@ -203,8 +254,8 @@ export default function WorkerTasksPage() {
 
         {/* Task Cards Grid */}
         {loading ? (
-          <OpsLoadingState message="Loading assigned production tasks..." />
-        ) : filteredTasks.length === 0 ? (
+          <OpsLoadingState message="Loading assigned tasks..." />
+        ) : filteredTasks.length === 0 && filteredSalesTasks.length === 0 ? (
           <div className="p-12 text-center rounded-2xl bg-white border border-[#ECEEF2] space-y-2">
             <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6 stroke-[2]" />
@@ -215,8 +266,44 @@ export default function WorkerTasksPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredTasks.map((task) => {
+          <div className="space-y-6">
+            {filteredSalesTasks.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#111827]">
+                      Sales &amp; Quotation Requests Assigned to You ({filteredSalesTasks.length})
+                    </h3>
+                    <p className="text-[11px] text-[#6B7280]">
+                      Upload your quotation PDF and mark complete to send it directly to the requester in CRM
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredSalesTasks.map((task) => (
+                    <SalesTaskCard
+                      key={task.id}
+                      task={task}
+                      currentEmployeeId={currentEmployeeId}
+                      view="assigned"
+                      startingId={startingSalesTaskId}
+                      onStart={handleStartSalesTask}
+                      onComplete={setCompletingSalesTask}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredTasks.length > 0 && (
+              <div className="space-y-3">
+                {filteredSalesTasks.length > 0 && (
+                  <h3 className="text-sm font-bold text-[#111827]">
+                    Factory Production Tasks ({filteredTasks.length})
+                  </h3>
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredTasks.map((task) => {
               const isDone = task.status === "COMPLETED";
               const isRush = task.orderPriority === "RUSH" || task.orderPriority === "URGENT";
 
@@ -435,7 +522,28 @@ export default function WorkerTasksPage() {
                 </div>
               );
             })}
+                </div>
+              </div>
+            )}
           </div>
+        )}
+
+        {/* Complete Sales / Quotation Task Modal */}
+        {completingSalesTask && (
+          <CompleteLeadTaskModal
+            isOpen
+            onClose={() => setCompletingSalesTask(null)}
+            onSuccess={() => {
+              toast.success("Task marked complete and sent to requester");
+              fetchTasks();
+            }}
+            taskId={completingSalesTask.id}
+            taskTitle={completingSalesTask.title}
+            taskType={completingSalesTask.type}
+            existingAttachments={completingSalesTask.attachments}
+            uploadEndpoint={`/api/ops/sales-tasks/${completingSalesTask.id}/attachments`}
+            patchEndpoint={`/api/ops/sales-tasks/${completingSalesTask.id}`}
+          />
         )}
 
         {/* Punch Done Modal */}

@@ -129,6 +129,8 @@ export interface CrmWhatsAppBroadcast {
 export interface CrmNotificationItem {
   id: string;
   leadId?: string | null;
+  leadTaskId?: string | null;
+  attachments?: string[];
   type: string;
   title: string;
   message: string;

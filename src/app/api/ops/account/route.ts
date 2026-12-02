@@ -33,56 +33,81 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Employee profile not found" }, { status: 404 });
     }
 
-    // 2. Fetch assigned active tasks
-    const activeTasks = await prisma.productionStageExecution.findMany({
-      where: {
-        employeeId: employee.id,
-        status: { in: ["PENDING", "IN_PROGRESS"] },
-      },
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderNumber: true,
-            priority: true,
-            dueDate: true,
-            opsStage: true,
-            user: {
-              select: {
-                name: true,
-                companyName: true,
+    // 2. Fetch assigned active tasks (Production + Cross-department Sales/Quotation tasks)
+    const [activeTasks, activeSalesTasks, completedProdCount, completedSalesCount, activeProdCount, activeSalesCount, notesCount] = await Promise.all([
+      prisma.productionStageExecution.findMany({
+        where: {
+          employeeId: employee.id,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+        },
+        include: {
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              priority: true,
+              dueDate: true,
+              opsStage: true,
+              user: {
+                select: {
+                  name: true,
+                  companyName: true,
+                },
               },
-            },
-            items: {
-              select: {
-                quantity: true,
+              items: {
+                select: {
+                  quantity: true,
+                },
               },
             },
           },
         },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 15,
-    });
+        orderBy: { createdAt: "desc" },
+        take: 15,
+      }),
+      prisma.leadTask.findMany({
+        where: {
+          assignedToId: employee.id,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+        },
+        include: {
+          lead: { select: { id: true, name: true, companyName: true, quantity: true } },
+          createdBy: { select: { name: true } },
+        },
+        orderBy: { dueAt: "asc" },
+        take: 15,
+      }),
+      prisma.productionStageExecution.count({
+        where: {
+          employeeId: employee.id,
+          status: "COMPLETED",
+        },
+      }),
+      prisma.leadTask.count({
+        where: {
+          assignedToId: employee.id,
+          status: "COMPLETED",
+        },
+      }),
+      prisma.productionStageExecution.count({
+        where: {
+          employeeId: employee.id,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+        },
+      }),
+      prisma.leadTask.count({
+        where: {
+          assignedToId: employee.id,
+          status: { in: ["PENDING", "IN_PROGRESS"] },
+        },
+      }),
+      prisma.internalOrderNote.count({
+        where: { employeeId: employee.id },
+      }),
+    ]);
 
-    // 3. Count completed tasks & stats
-    const completedTasksCount = await prisma.productionStageExecution.count({
-      where: {
-        employeeId: employee.id,
-        status: "COMPLETED",
-      },
-    });
-
-    const activeTasksCount = await prisma.productionStageExecution.count({
-      where: {
-        employeeId: employee.id,
-        status: { in: ["PENDING", "IN_PROGRESS"] },
-      },
-    });
-
-    const notesCount = await prisma.internalOrderNote.count({
-      where: { employeeId: employee.id },
-    });
+    const activeTasksCount = activeProdCount + activeSalesCount;
+    const completedTasksCount = completedProdCount + completedSalesCount;
 
     // 4. Fetch recent stage executions history (activity log)
     const recentActivity = await prisma.productionStageExecution.findMany({
@@ -137,6 +162,19 @@ export async function GET(req: NextRequest) {
         totalQuantity: t.order?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0,
         startedAt: t.startedAt ? t.startedAt.toISOString() : null,
         notes: t.notes,
+      })),
+      activeSalesTasks: activeSalesTasks.map((t) => ({
+        id: t.id,
+        type: t.type,
+        title: t.title,
+        status: t.status,
+        priority: t.priority,
+        dueAt: t.dueAt.toISOString(),
+        leadId: t.leadId,
+        leadName: t.lead.name,
+        companyName: t.lead.companyName,
+        quantity: t.lead.quantity,
+        requestedBy: t.createdBy?.name || "Sales",
       })),
       recentActivity: recentActivity.map((a) => ({
         id: a.id,

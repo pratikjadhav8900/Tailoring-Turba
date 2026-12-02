@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { X, CheckCheck, Bell, ArrowRight, CheckCircle2 } from "lucide-react";
+import { X, CheckCheck, Bell, ArrowRight, CheckCircle2, Download, FileText } from "lucide-react";
 import type { CrmNotificationItem } from "@/types/crm";
+import { extractAttachmentFileName, getAttachmentDownloadHref } from "@/lib/attachment-utils";
 
 interface CrmNotificationDrawerProps {
   isOpen: boolean;
@@ -183,16 +184,37 @@ export const CrmNotificationDrawer: React.FC<CrmNotificationDrawerProps> = ({ is
                     </span>
                   </div>
 
-                  {item.leadId && (
-                    <div className="flex items-center justify-end text-[13px] text-[#9CA3AF] mt-2.5 pt-2 border-t border-[#F3F4F6]">
-                      <Link
-                        href={`/crm/leads/${item.leadId}`}
-                        onClick={onClose}
-                        className="text-[#294238] hover:underline font-semibold flex items-center gap-1 text-[13px]"
-                      >
-                        <span>View Lead</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
+                  {(item.leadId || (item.attachments && item.attachments.length > 0)) && (
+                    <div className="flex items-center justify-between gap-2 flex-wrap text-[13px] text-[#9CA3AF] mt-2.5 pt-2 border-t border-[#F3F4F6]">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {(item.attachments || []).map((url) => {
+                          const fileName = extractAttachmentFileName(url);
+                          return (
+                            <a
+                              key={url}
+                              href={getAttachmentDownloadHref(url, item.leadTaskId || undefined)}
+                              download={fileName}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEF2EF] text-[#294238] hover:bg-[#DDE6DF] font-semibold text-xs transition-colors"
+                              title={`Download ${fileName}`}
+                            >
+                              <FileText className="w-3 h-3 shrink-0" />
+                              <span className="truncate max-w-[140px]">{fileName}</span>
+                              <Download className="w-3 h-3 shrink-0" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                      {item.leadId && (
+                        <Link
+                          href={`/crm/leads/${item.leadId}`}
+                          onClick={onClose}
+                          className="text-[#294238] hover:underline font-semibold flex items-center gap-1 text-[13px] ml-auto"
+                        >
+                          <span>View Lead</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      )}
                     </div>
                   )}
                 </div>

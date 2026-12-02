@@ -33,11 +33,41 @@ export async function GET(req: NextRequest) {
     const unreadCount = mine.filter((n) => !n.readBy.includes(employeeId)).length;
     const resultList = (unreadOnly ? mine.filter((n) => !n.readBy.includes(employeeId)) : mine).slice(0, 50);
 
+    // Backfill attachments from LeadTask for any completed notification whose metadata doesn't carry them.
+    const missingAttachmentTaskIds = Array.from(
+      new Set(
+        resultList
+          .filter((n) => {
+            const meta = (n.metadata || {}) as Record<string, any>;
+            return n.type === "CRM_TASK_COMPLETED" && meta.leadTaskId && !Array.isArray(meta.attachments);
+          })
+          .map((n) => String((n.metadata as Record<string, any>).leadTaskId))
+      )
+    );
+    const taskAttachmentMap = new Map<string, string[]>();
+    if (missingAttachmentTaskIds.length > 0) {
+      const tasks = await prisma.leadTask.findMany({
+        where: { id: { in: missingAttachmentTaskIds } },
+        select: { id: true, attachments: true },
+      });
+      for (const t of tasks) {
+        taskAttachmentMap.set(t.id, t.attachments);
+      }
+    }
+
     const items: CrmNotificationItem[] = resultList.map((n) => {
       const meta = (n.metadata || {}) as Record<string, any>;
+      const leadTaskId = meta.leadTaskId ?? null;
+      const attachments = Array.isArray(meta.attachments)
+        ? meta.attachments
+        : leadTaskId
+        ? taskAttachmentMap.get(leadTaskId) || []
+        : [];
       return {
         id: n.id,
         leadId: meta.leadId ?? null,
+        leadTaskId,
+        attachments,
         type: n.type,
         title: n.title,
         message: n.message,

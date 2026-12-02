@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   MAX_ATTACHMENT_SIZE_BYTES,
-  uploadAttachmentToCloudinary,
+  saveLeadTaskAttachment,
   validateAttachmentMagicBytes,
 } from "@/lib/attachments";
 
@@ -46,15 +46,27 @@ export async function POST(
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const magic = validateAttachmentMagicBytes(buffer);
-    if (!magic.isValid) {
+    if (!magic.isValid || !magic.detectedMime) {
       return NextResponse.json(
         { error: "Invalid or unsupported file format. Allowed: PNG, JPEG, WebP, PDF." },
         { status: 400 }
       );
     }
 
-    const { url } = await uploadAttachmentToCloudinary(buffer, "crm_task_attachments");
-    return NextResponse.json({ success: true, url });
+    const saved = await saveLeadTaskAttachment({
+      taskId: params.taskId,
+      fileName: file.name,
+      mimeType: magic.detectedMime,
+      buffer,
+      uploadedById: auth.context.employee.id,
+      folder: "crm_task_attachments",
+    });
+    return NextResponse.json({
+      success: true,
+      url: saved.url,
+      attachmentId: saved.attachmentId,
+      fileName: saved.fileName,
+    });
   } catch (error: any) {
     console.error("[OPS_SALES_TASK_ATTACHMENT_UPLOAD_ERROR]", error);
     return NextResponse.json({ error: error.message || "Upload failed" }, { status: 500 });

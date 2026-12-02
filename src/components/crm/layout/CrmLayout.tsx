@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { CrmSidebar } from "./CrmSidebar";
 import { CrmHeader } from "./CrmHeader";
 import { CrmNotificationDrawer } from "../notifications/CrmNotificationDrawer";
 import type { CrmEmployee } from "@/types/crm";
-import { Toaster } from "react-hot-toast";
+import { Toaster, toast } from "react-hot-toast";
 
 interface CrmLayoutProps {
   children: React.ReactNode;
@@ -24,6 +24,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const previousUnreadRef = useRef<number | null>(null);
 
   useEffect(() => {
     fetch("/api/crm/auth/session")
@@ -39,7 +40,32 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({
       const res = await fetch("/api/crm/notifications?unreadOnly=true");
       if (res.ok) {
         const data = await res.json();
-        setUnreadCount(data.unreadCount || 0);
+        const newCount = data.unreadCount || 0;
+        if (previousUnreadRef.current !== null && newCount > previousUnreadRef.current) {
+          const firstNotif = data.notifications?.[0];
+          if (firstNotif) {
+            toast(
+              (t) => (
+                <div
+                  onClick={() => {
+                    setIsNotificationsOpen(true);
+                    toast.dismiss(t.id);
+                  }}
+                  className="cursor-pointer text-xs space-y-0.5"
+                >
+                  <div className="font-bold text-[#111827] flex items-center gap-1.5">
+                    <span>🔔</span>
+                    <span>{firstNotif.title}</span>
+                  </div>
+                  <p className="text-[#4B5563] text-[11px] line-clamp-2">{firstNotif.message}</p>
+                </div>
+              ),
+              { duration: 6000, position: "top-right" }
+            );
+          }
+        }
+        previousUnreadRef.current = newCount;
+        setUnreadCount(newCount);
       }
     } catch (e) {
       console.error("Failed to fetch CRM notification count", e);

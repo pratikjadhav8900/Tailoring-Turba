@@ -27,12 +27,16 @@ import { signOut } from "next-auth/react";
 interface OpsSidebarProps {
   employee?: OpsEmployee | null;
   unreadNotificationsCount?: number;
+  pendingWorkerTasksCount?: number;
+  pendingSalesTasksCount?: number;
   onCloseMobile?: () => void;
 }
 
 const OpsSidebarInner: React.FC<OpsSidebarProps> = ({
   employee,
   unreadNotificationsCount = 0,
+  pendingWorkerTasksCount = 0,
+  pendingSalesTasksCount = 0,
   onCloseMobile,
 }) => {
   const pathname = usePathname();
@@ -51,12 +55,17 @@ const OpsSidebarInner: React.FC<OpsSidebarProps> = ({
       href: "/ops/tasks",
       icon: <CheckSquare className="w-4 h-4" />,
       isActive: pathname === "/ops/tasks",
+      badge:
+        pendingWorkerTasksCount + pendingSalesTasksCount > 0
+          ? pendingWorkerTasksCount + pendingSalesTasksCount
+          : undefined,
     },
     {
       label: "Sales Tasks",
       href: "/ops/sales-tasks",
       icon: <FileText className="w-4 h-4" />,
       isActive: pathname === "/ops/sales-tasks",
+      badge: pendingSalesTasksCount > 0 ? pendingSalesTasksCount : undefined,
     },
     {
       label: "Orders",

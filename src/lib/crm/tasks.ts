@@ -75,6 +75,7 @@ export async function notifyCrmTaskCompleted(
     leadTaskId: string;
     taskTitle: string;
     hasAttachment: boolean;
+    attachments?: string[];
   }
 ) {
   if (!params.targetEmployeeId || params.targetEmployeeId === params.actorEmployeeId) return;
@@ -84,7 +85,7 @@ export async function notifyCrmTaskCompleted(
       type: "CRM_TASK_COMPLETED",
       title: `Task Completed: ${params.taskTitle}`,
       message: `${params.actorName} marked "${params.taskTitle}" done for lead ${params.leadName}.${
-        params.hasAttachment ? " A file is attached — open the task to grab it." : ""
+        params.hasAttachment ? " Quote/file attached — download it from this alert or the lead's Tasks tab." : ""
       }`,
       actorName: params.actorName,
       readBy: [],
@@ -94,6 +95,7 @@ export async function notifyCrmTaskCompleted(
         leadTaskId: params.leadTaskId,
         taskTitle: params.taskTitle,
         leadName: params.leadName,
+        attachments: params.attachments || [],
       },
     },
   });
@@ -128,7 +130,7 @@ export async function completeLeadTask(
 ) {
   const task = await db.leadTask.findUnique({
     where: { id: taskId },
-    include: { lead: { select: { id: true, name: true } } },
+    include: { lead: { select: { id: true, name: true, assignedToId: true } } },
   });
 
   if (!task) {
@@ -174,9 +176,10 @@ export async function completeLeadTask(
 
   await db.lead.update({ where: { id: task.leadId }, data: { lastContactedAt: new Date() } });
 
-  if (task.createdById) {
+  const notifyTargetId = task.createdById || task.lead.assignedToId;
+  if (notifyTargetId) {
     await notifyCrmTaskCompleted(db, {
-      targetEmployeeId: task.createdById,
+      targetEmployeeId: notifyTargetId,
       actorEmployeeId: params.actorEmployeeId,
       actorName: params.actorEmployeeName,
       leadId: task.leadId,
@@ -184,6 +187,7 @@ export async function completeLeadTask(
       leadTaskId: task.id,
       taskTitle: updated.title,
       hasAttachment: updated.attachments.length > 0,
+      attachments: updated.attachments,
     });
   }
 

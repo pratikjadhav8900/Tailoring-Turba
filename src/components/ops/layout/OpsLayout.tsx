@@ -46,6 +46,8 @@ export const OpsLayout: React.FC<OpsLayoutProps> = ({
 }) => {
   const [employee, setEmployee] = useState<OpsEmployee | null>(null);
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [pendingWorkerTasksCount, setPendingWorkerTasksCount] = useState<number>(0);
+  const [pendingSalesTasksCount, setPendingSalesTasksCount] = useState<number>(0);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const previousUnreadRef = useRef<number | null>(null);
@@ -101,6 +103,8 @@ export const OpsLayout: React.FC<OpsLayoutProps> = ({
 
         previousUnreadRef.current = newCount;
         setUnreadCount(newCount);
+        setPendingSalesTasksCount(data.pendingSalesTasksCount || 0);
+        setPendingWorkerTasksCount(data.pendingWorkerTasksCount || 0);
       }
     } catch (e) {
       console.error("Failed to fetch notification count", e);
@@ -118,7 +122,12 @@ export const OpsLayout: React.FC<OpsLayoutProps> = ({
     <div className="w-full min-h-screen bg-[#FDFDFE] flex flex-col md:flex-row m-0 p-0 text-[#111827]">
       {/* Desktop Sidebar */}
       <div className="hidden md:block shrink-0 w-64 lg:w-72 border-r border-[#ECEEF2] bg-white h-screen sticky top-0 overflow-hidden">
-        <OpsSidebar employee={employee} unreadNotificationsCount={unreadCount} />
+        <OpsSidebar
+          employee={employee}
+          unreadNotificationsCount={unreadCount}
+          pendingWorkerTasksCount={pendingWorkerTasksCount}
+          pendingSalesTasksCount={pendingSalesTasksCount}
+        />
       </div>
 
       {/* Mobile Sidebar Overlay */}
@@ -132,6 +141,8 @@ export const OpsLayout: React.FC<OpsLayoutProps> = ({
             <OpsSidebar
               employee={employee}
               unreadNotificationsCount={unreadCount}
+              pendingWorkerTasksCount={pendingWorkerTasksCount}
+              pendingSalesTasksCount={pendingSalesTasksCount}
               onCloseMobile={() => setIsMobileSidebarOpen(false)}
             />
           </div>

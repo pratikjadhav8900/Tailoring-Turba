@@ -58,6 +58,19 @@ interface EmployeeAccountData {
     startedAt?: string | null;
     notes?: string | null;
   }>;
+  activeSalesTasks?: Array<{
+    id: string;
+    type: string;
+    title: string;
+    status: string;
+    priority: string;
+    dueAt: string;
+    leadId: string;
+    leadName: string;
+    companyName?: string | null;
+    quantity?: number | null;
+    requestedBy?: string | null;
+  }>;
   recentActivity: Array<{
     id: string;
     stage: string;
@@ -137,6 +150,7 @@ export default function OpsAccountPage() {
   const profile = data?.profile;
   const stats = data?.stats;
   const activeTasks = data?.activeTasks || [];
+  const activeSalesTasks = data?.activeSalesTasks || [];
   const recentActivity = data?.recentActivity || [];
 
   return (
@@ -378,7 +392,7 @@ export default function OpsAccountPage() {
           <div className="lg:col-span-2 space-y-6">
             <OpsCard
               title="Assigned In-Flight Tasks"
-              subtitle={`You currently have ${activeTasks.length} active production stage(s) assigned`}
+              subtitle={`You currently have ${activeTasks.length + activeSalesTasks.length} active task(s) assigned`}
               headerAction={
                 <Link href="/ops/tasks" className="text-xs font-bold text-[#00A86B] hover:underline flex items-center gap-1">
                   <span>View All In Tasks</span>
@@ -386,14 +400,46 @@ export default function OpsAccountPage() {
                 </Link>
               }
             >
-              {activeTasks.length === 0 ? (
+              {activeTasks.length === 0 && activeSalesTasks.length === 0 ? (
                 <div className="py-12 text-center text-[#9CA3AF] space-y-2">
                   <CheckCircle2 className="w-10 h-10 mx-auto text-[#00A86B]/40" />
                   <p className="text-xs font-semibold text-[#4B5563]">You have no pending assigned tasks!</p>
-                  <p className="text-[11px] text-[#9CA3AF]">All stages assigned to your station have been executed.</p>
+                  <p className="text-[11px] text-[#9CA3AF]">All tasks assigned to your station have been executed.</p>
                 </div>
               ) : (
                 <div className="divide-y divide-[#ECEEF2]">
+                  {activeSalesTasks.map((st) => (
+                    <div key={`sales-${st.id}`} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Link
+                            href="/ops/tasks"
+                            className="text-xs font-bold text-[#111827] hover:text-[#00A86B] transition-colors"
+                          >
+                            {st.title}
+                          </Link>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF1EB] text-[#FF6A39]">
+                            {st.type.replace(/_/g, " ")}
+                          </span>
+                          <span className="text-[11px] text-[#6B7280] font-medium truncate">
+                            • {st.leadName}{st.companyName ? ` (${st.companyName})` : ""}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 text-[11px] text-[#6B7280]">
+                          <span>Due {new Date(st.dueAt).toLocaleDateString("en-IN")}</span>
+                          {st.quantity != null && <span>Qty: {st.quantity} pcs</span>}
+                          <span>From {st.requestedBy || "Sales"}</span>
+                        </div>
+                      </div>
+                      <div className="shrink-0 flex items-center gap-2">
+                        <Link href="/ops/tasks">
+                          <OpsButton variant="primary" size="sm">
+                            Open Task
+                          </OpsButton>
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
                   {activeTasks.map((task) => (
                     <div key={task.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                       <div className="min-w-0 space-y-1">

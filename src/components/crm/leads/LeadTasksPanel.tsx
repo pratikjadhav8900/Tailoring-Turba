@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import toast from "react-hot-toast";
-import { Plus, CheckCircle2, Circle, Clock, AlertCircle, FileText, ExternalLink } from "lucide-react";
+import { Plus, CheckCircle2, Circle, Clock, AlertCircle } from "lucide-react";
 import { LEAD_TASK_TYPE_LABELS } from "@/types/crm";
 import type { CrmLeadTask, CrmEmployee, LeadTaskType, LeadTaskPriority } from "@/types/crm";
 import { CompleteLeadTaskModal } from "@/components/shared/CompleteLeadTaskModal";
+import { TaskAttachmentLinks } from "@/components/shared/TaskAttachmentLinks";
 
 interface Props {
   leadId: string;
@@ -13,14 +14,6 @@ interface Props {
   /** Every active employee, not just Sales reps — a task (e.g. "Send Quotation") can be handed to another department. */
   assignableEmployees: CrmEmployee[];
   onChange: () => void;
-}
-
-function attachmentFileName(url: string): string {
-  try {
-    return new URL(url).pathname.split("/").pop() || "attachment";
-  } catch {
-    return "attachment";
-  }
 }
 
 const PRIORITY_STYLES: Record<LeadTaskPriority, string> = {
@@ -38,6 +31,7 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
   const [form, setForm] = useState({
     type: "FOLLOW_UP_CALL" as LeadTaskType,
     title: "",
+    description: "",
     dueAt: "",
     priority: "NORMAL" as LeadTaskPriority,
     assignedToId: "",
@@ -56,11 +50,22 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
       const res = await fetch(`/api/crm/leads/${leadId}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, assignedToId: form.assignedToId || undefined }),
+        body: JSON.stringify({
+          ...form,
+          description: form.description.trim() || undefined,
+          assignedToId: form.assignedToId || undefined,
+        }),
       });
       if (!res.ok) throw new Error((await res.json()).error || "Failed to create task");
       toast.success("Task created");
-      setForm({ type: "FOLLOW_UP_CALL", title: "", dueAt: "", priority: "NORMAL", assignedToId: "" });
+      setForm({
+        type: "FOLLOW_UP_CALL",
+        title: "",
+        description: "",
+        dueAt: "",
+        priority: "NORMAL",
+        assignedToId: "",
+      });
       setShowForm(false);
       onChange();
     } catch (err: any) {
@@ -100,16 +105,36 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
               ))}
             </select>
           </div>
-          <input className={inputCls} placeholder="Task title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+          <input
+            className={inputCls}
+            placeholder="Task title (e.g. Prepare quotation for 200 pcs)"
+            value={form.title}
+            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+          />
+          <textarea
+            rows={2}
+            className={inputCls}
+            placeholder="Instructions for assignee (optional — specs, GSM, pricing notes)"
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input type="datetime-local" className={inputCls} value={form.dueAt} onChange={(e) => setForm((f) => ({ ...f, dueAt: e.target.value }))} />
             <select className={inputCls} value={form.assignedToId} onChange={(e) => setForm((f) => ({ ...f, assignedToId: e.target.value }))}>
               <option value="">Assign to me</option>
-              {assignableEmployees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {emp.name}{emp.department && emp.department.toUpperCase() !== "SALES" ? ` (${emp.department})` : ""}
-                </option>
-              ))}
+              {assignableEmployees.map((emp) => {
+                const label =
+                  emp.department && emp.department.toUpperCase() !== "SALES"
+                    ? emp.department
+                    : emp.roleTitle && !emp.roleTitle.toLowerCase().includes("sales")
+                    ? emp.roleTitle
+                    : null;
+                return (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name}{label ? ` (${label})` : ""}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div className="flex justify-end gap-2">
@@ -143,7 +168,13 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
                       {LEAD_TASK_TYPE_LABELS[task.type]}
                     </span>
                   )}
+                  {task.status === "IN_PROGRESS" && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                      In Progress
+                    </span>
+                  )}
                 </div>
+                {task.description && <p className="text-sm text-[#4B5563] mt-1">{task.description}</p>}
                 <div className="flex items-center gap-2 mt-1 text-[13px] text-[#9CA3AF]">
                   {isOverdue ? <AlertCircle className="w-3 h-3 text-[#DC2626]" /> : <Clock className="w-3 h-3" />}
                   <span className={isOverdue ? "text-[#DC2626] font-semibold" : ""}>
@@ -151,6 +182,7 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
                   </span>
                   {task.assignedTo && <span>· {task.assignedTo.name}</span>}
                 </div>
+                <TaskAttachmentLinks taskId={task.id} attachments={task.attachments} accent="crm" className="mt-2" />
               </div>
             </div>
           );
@@ -159,28 +191,22 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
           <div className="pt-2">
             <div className="text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1.5">Completed</div>
             {completed.map((task) => (
-              <div key={task.id} className="flex items-start gap-3 p-3 opacity-80">
+              <div key={task.id} className="flex items-start gap-3 p-3 rounded-xl border border-[#F3F4F6] bg-[#FAFAFA] mb-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#10B981] mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <span className="text-base font-medium text-[#111827] line-through">{task.title}</span>
-                  {task.completionNotes && <p className="text-sm text-[#9CA3AF] mt-0.5">{task.completionNotes}</p>}
-                  {task.attachments.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-1.5">
-                      {task.attachments.map((url) => (
-                        <a
-                          key={url}
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-xs font-semibold text-[#374151] hover:text-[#294238] hover:border-[#D3DDD6] no-underline"
-                        >
-                          <FileText className="w-3 h-3" />
-                          {attachmentFileName(url)}
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </a>
-                      ))}
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-base font-medium text-[#111827] line-through">{task.title}</span>
+                    {task.type === "SEND_QUOTATION" && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EEF2EF] text-[#294238] border border-[#D3DDD6]">
+                        {LEAD_TASK_TYPE_LABELS[task.type]}
+                      </span>
+                    )}
+                    {task.assignedTo && (
+                      <span className="text-xs text-[#6B7280]">· {task.assignedTo.name}</span>
+                    )}
+                  </div>
+                  {task.completionNotes && <p className="text-sm text-[#4B5563] mt-0.5">{task.completionNotes}</p>}
+                  <TaskAttachmentLinks taskId={task.id} attachments={task.attachments} accent="crm" className="mt-2" />
                 </div>
               </div>
             ))}

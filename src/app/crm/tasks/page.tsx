@@ -5,18 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { CompleteLeadTaskModal } from "@/components/shared/CompleteLeadTaskModal";
+import { TaskAttachmentLinks } from "@/components/shared/TaskAttachmentLinks";
 import { LEAD_TASK_TYPE_LABELS } from "@/types/crm";
 import type { CrmLeadTask, CrmEmployee } from "@/types/crm";
 import toast from "react-hot-toast";
-import { Clock, AlertCircle, CheckCircle2, FileText, ExternalLink } from "lucide-react";
-
-function attachmentFileName(url: string): string {
-  try {
-    return new URL(url).pathname.split("/").pop() || "attachment";
-  } catch {
-    return "attachment";
-  }
-}
+import { Clock, AlertCircle, CheckCircle2 } from "lucide-react";
 
 const VIEWS = [
   { key: "today", label: "Today" },
@@ -130,23 +123,7 @@ function CrmTasksContent() {
                       )}
                       {task.assignedTo && <span>· {task.assignedTo.name}</span>}
                     </div>
-                    {task.attachments.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-1.5">
-                        {task.attachments.map((url) => (
-                          <a
-                            key={url}
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F9FB] border border-[#ECEEF2] text-xs font-semibold text-[#374151] hover:text-[#294238] hover:border-[#D3DDD6] no-underline"
-                          >
-                            <FileText className="w-3 h-3" />
-                            {attachmentFileName(url)}
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        ))}
-                      </div>
-                    )}
+                    <TaskAttachmentLinks taskId={task.id} attachments={task.attachments} accent="crm" className="mt-2" />
                   </div>
                 </div>
               );
