@@ -21,8 +21,6 @@ import {
   Trash2,
   Tag,
   ListChecks,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 const TABS: { key: string; label: string }[] = [
@@ -153,10 +151,6 @@ export default function CrmLeadsPage() {
     requestAnimationFrame(() => {
       if (activeScrollSourceRef.current === "table") activeScrollSourceRef.current = null;
     });
-  };
-
-  const scrollTableBy = (delta: number) => {
-    tableScrollRef.current?.scrollBy({ left: delta, behavior: "smooth" });
   };
 
   const fetchLeads = useCallback(async () => {
@@ -328,7 +322,7 @@ export default function CrmLeadsPage() {
           )}
         </div>
 
-        {/* Sticky horizontal scroll bar + Left/Right controls */}
+        {/* Sticky top horizontal scroll bar */}
         {(scrollState.hasOverflow || totalPages > 1) && (
           <div className="sticky top-[64px] sm:top-[68px] z-20 bg-white/95 backdrop-blur-xs border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 shadow-xs space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -339,59 +333,33 @@ export default function CrmLeadsPage() {
                       ? "More columns to the right →"
                       : scrollState.canScrollLeft && !scrollState.canScrollRight
                       ? "← More columns to the left"
-                      : "Swipe or use arrows to view all columns"}
+                      : "Scroll horizontally to view all columns"}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 ml-auto flex-wrap">
-                {scrollState.hasOverflow && (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => scrollTableBy(-360)}
-                      disabled={!scrollState.canScrollLeft}
-                      className="h-8 px-2.5 rounded-lg bg-[#FAF9F5] border border-[#E2E0D8] hover:border-[#294238] text-[#171916] text-sm font-semibold flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                      aria-label="Scroll table left"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                      Left
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollTableBy(360)}
-                      disabled={!scrollState.canScrollRight}
-                      className="h-8 px-2.5 rounded-lg bg-[#FAF9F5] border border-[#E2E0D8] hover:border-[#294238] text-[#171916] text-sm font-semibold flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                      aria-label="Scroll table right"
-                    >
-                      Right
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-                {totalPages > 1 && (
-                  <div className="flex items-center gap-1.5 pl-2 border-l border-[#ECEEF2]">
-                    <button
-                      type="button"
-                      disabled={page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="h-8 px-2.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] hover:border-[#294238] disabled:opacity-40"
-                    >
-                      Prev
-                    </button>
-                    <span className="text-sm text-[#6B7280] px-1">
-                      {page} / {totalPages}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={page >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      className="h-8 px-2.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] hover:border-[#294238] disabled:opacity-40"
-                    >
-                      Next
-                    </button>
-                  </div>
-                )}
-              </div>
+              {totalPages > 1 && (
+                <div className="flex items-center gap-1.5 ml-auto">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-8 px-2.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] hover:border-[#294238] disabled:opacity-40"
+                  >
+                    Prev
+                  </button>
+                  <span className="text-sm text-[#6B7280] px-1">
+                    {page} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="h-8 px-2.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] hover:border-[#294238] disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
 
             {scrollState.hasOverflow && (
