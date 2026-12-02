@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
@@ -21,6 +21,8 @@ import {
   Trash2,
   Tag,
   ListChecks,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 const TABS: { key: string; label: string }[] = [
@@ -91,6 +93,71 @@ export default function CrmLeadsPage() {
   const [salesReps, setSalesReps] = useState<CrmEmployee[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const topScrollRef = useRef<HTMLDivElement>(null);
+  const tableScrollRef = useRef<HTMLDivElement>(null);
+  const activeScrollSourceRef = useRef<"top" | "table" | null>(null);
+  const [scrollState, setScrollState] = useState({
+    hasOverflow: false,
+    canScrollLeft: false,
+    canScrollRight: false,
+    scrollWidth: 0,
+  });
+
+  const updateScrollState = useCallback(() => {
+    const el = tableScrollRef.current;
+    if (!el) return;
+    const hasOverflow = el.scrollWidth > el.clientWidth + 2;
+    const canScrollLeft = el.scrollLeft > 2;
+    const canScrollRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setScrollState((prev) =>
+      prev.hasOverflow === hasOverflow &&
+      prev.canScrollLeft === canScrollLeft &&
+      prev.canScrollRight === canScrollRight &&
+      prev.scrollWidth === el.scrollWidth
+        ? prev
+        : { hasOverflow, canScrollLeft, canScrollRight, scrollWidth: el.scrollWidth }
+    );
+  }, []);
+
+  useEffect(() => {
+    const el = tableScrollRef.current;
+    if (!el) return;
+    updateScrollState();
+    const ro = new ResizeObserver(updateScrollState);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState, leads, loading]);
+
+  const handleTopScroll = () => {
+    if (activeScrollSourceRef.current === "table") return;
+    if (!topScrollRef.current || !tableScrollRef.current) return;
+    activeScrollSourceRef.current = "top";
+    tableScrollRef.current.scrollLeft = topScrollRef.current.scrollLeft;
+    updateScrollState();
+    requestAnimationFrame(() => {
+      if (activeScrollSourceRef.current === "top") activeScrollSourceRef.current = null;
+    });
+  };
+
+  const handleTableScroll = () => {
+    updateScrollState();
+    if (activeScrollSourceRef.current === "top") return;
+    if (!topScrollRef.current || !tableScrollRef.current) return;
+    activeScrollSourceRef.current = "table";
+    topScrollRef.current.scrollLeft = tableScrollRef.current.scrollLeft;
+    requestAnimationFrame(() => {
+      if (activeScrollSourceRef.current === "table") activeScrollSourceRef.current = null;
+    });
+  };
+
+  const scrollTableBy = (delta: number) => {
+    tableScrollRef.current?.scrollBy({ left: delta, behavior: "smooth" });
+  };
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
@@ -261,9 +328,95 @@ export default function CrmLeadsPage() {
           )}
         </div>
 
+        {/* Sticky horizontal scroll bar + Left/Right controls */}
+        {(scrollState.hasOverflow || totalPages > 1) && (
+          <div className="sticky top-[64px] sm:top-[68px] z-20 bg-white/95 backdrop-blur-xs border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 shadow-xs space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-sm text-[#4B5563]">
+                {scrollState.hasOverflow && (
+                  <span className="font-medium">
+                    {scrollState.canScrollRight && !scrollState.canScrollLeft
+                      ? "More columns to the right →"
+                      : scrollState.canScrollLeft && !scrollState.canScrollRight
+                      ? "← More columns to the left"
+                      : "Swipe or use arrows to view all columns"}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 ml-auto flex-wrap">
+                {scrollState.hasOverflow && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollTableBy(-360)}
+                      disabled={!scrollState.canScrollLeft}
+                      className="h-8 px-2.5 rounded-lg bg-[#FAF9F5] border border-[#E2E0D8] hover:border-[#294238] text-[#171916] text-sm font-semibold flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Scroll table left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      Left
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollTableBy(360)}
+                      disabled={!scrollState.canScrollRight}
+                      className="h-8 px-2.5 rounded-lg bg-[#FAF9F5] border border-[#E2E0D8] hover:border-[#294238] text-[#171916] text-sm font-semibold flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Scroll table right"
+                    >
+                      Right
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-1.5 pl-2 border-l border-[#ECEEF2]">
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="h-8 px-2.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] hover:border-[#294238] disabled:opacity-40"
+                    >
+                      Prev
+                    </button>
+                    <span className="text-sm text-[#6B7280] px-1">
+                      {page} / {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      className="h-8 px-2.5 rounded-lg text-sm font-semibold text-[#4B5563] bg-white border border-[#ECEEF2] hover:border-[#294238] disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {scrollState.hasOverflow && (
+              <div
+                ref={topScrollRef}
+                onScroll={handleTopScroll}
+                className="crm-top-scroller w-full overflow-x-auto overflow-y-hidden"
+                aria-label="Top horizontal table scrollbar"
+              >
+                <div style={{ width: scrollState.scrollWidth, height: 1 }} />
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Table */}
-        <div className="bg-white border border-[#ECEEF2] rounded-2xl overflow-x-auto">
-          <table className="crm-clean-table min-w-[1200px]">
+        <div className="relative bg-white border border-[#ECEEF2] rounded-2xl overflow-hidden">
+          {scrollState.canScrollLeft && (
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black/5 to-transparent z-10" />
+          )}
+          {scrollState.canScrollRight && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-black/5 to-transparent z-10" />
+          )}
+          <div ref={tableScrollRef} onScroll={handleTableScroll} className="overflow-x-auto">
+            <table className="crm-clean-table min-w-[1200px]">
             <thead>
               <tr>
                 <th className="w-10">
@@ -342,6 +495,7 @@ export default function CrmLeadsPage() {
                 ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Pagination */}

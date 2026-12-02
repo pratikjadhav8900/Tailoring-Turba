@@ -108,16 +108,31 @@
 }
 
 .crm-root ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 .crm-root ::-webkit-scrollbar-track {
   background: transparent;
 }
 .crm-root ::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: #C8D6CD;
   border-radius: 9999px;
 }
 .crm-root ::-webkit-scrollbar-thumb:hover {
-  background: #9CA3AF;
+  background: #294238;
+}
+
+.crm-top-scroller::-webkit-scrollbar {
+  height: 10px;
+}
+.crm-top-scroller::-webkit-scrollbar-track {
+  background: #EEF2EF;
+  border-radius: 9999px;
+}
+.crm-top-scroller::-webkit-scrollbar-thumb {
+  background: #829386;
+  border-radius: 9999px;
+}
+.crm-top-scroller::-webkit-scrollbar-thumb:hover {
+  background: #294238;
 }

@@ -80,7 +80,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({
           onOpenNotifications={() => setIsNotificationsOpen(true)}
         />
 
-        <main className="flex-1 p-3.5 sm:p-7 lg:p-8 bg-[#FAF9F5] overflow-y-auto">
+        <main className="flex-1 p-3.5 sm:p-7 lg:p-8 bg-[#FAF9F5]">
           {children}
         </main>
       </div>
