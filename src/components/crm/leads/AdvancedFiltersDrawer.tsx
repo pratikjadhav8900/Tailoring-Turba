@@ -8,7 +8,6 @@ import type { CrmEmployee } from "@/types/crm";
 export interface AdvancedFilters {
   statuses: string[];
   sources: string[];
-  quality: string;
   assignedToId: string;
   dateFrom: string;
   dateTo: string;
@@ -20,7 +19,6 @@ export interface AdvancedFilters {
 export const EMPTY_FILTERS: AdvancedFilters = {
   statuses: [],
   sources: [],
-  quality: "",
   assignedToId: "",
   dateFrom: "",
   dateTo: "",
@@ -79,22 +77,6 @@ export const AdvancedFiltersDrawer: React.FC<Props> = ({ isOpen, onClose, filter
               {LEAD_STAGE_ORDER.map((stage) => (
                 <button key={stage} type="button" onClick={() => toggleArrayValue("statuses", stage)} className={chipCls(draft.statuses.includes(stage))}>
                   {LEAD_STAGE_LABELS[stage]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="text-sm font-semibold text-[#374151] mb-2">Lead Quality</div>
-            <div className="flex gap-1.5">
-              {["HOT", "WARM", "COLD"].map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => setDraft((d) => ({ ...d, quality: d.quality === q ? "" : q }))}
-                  className={chipCls(draft.quality === q)}
-                >
-                  {q}
                 </button>
               ))}
             </div>

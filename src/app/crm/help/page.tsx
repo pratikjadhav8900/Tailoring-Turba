@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { LEAD_STAGE_ORDER } from "@/types/crm";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
-import { LeadQualityBadge } from "@/components/crm/ui/LeadQualityBadge";
 import { Target, ListChecks, UserX, CheckCircle2 } from "lucide-react";
 
 const STAGE_NOTES: Record<string, string> = {
@@ -17,10 +16,6 @@ const STAGE_NOTES: Record<string, string> = {
 };
 
 const FAQS = [
-  {
-    q: "What's the difference between Stage and Quality?",
-    a: "Stage is where the deal is in the sales process (New Lead, Interested, Converted...). Quality (Hot/Warm/Cold) is how promising the lead is, based on its 0–10 score. A brand New Lead can still be Hot if it looks very promising.",
-  },
   {
     q: "What does DNP mean?",
     a: "Did Not Pick — you called or messaged and they didn't respond. It's different from Not Interested, which means you actually spoke and they said no.",
@@ -57,8 +52,8 @@ export default function CrmHelpPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4">
             <Target className="w-4 h-4 text-[#294238] mb-2" />
-            <h3 className="text-sm font-bold text-[#111827]">Stage vs. Quality</h3>
-            <p className="text-[13px] text-[#6B7280] mt-1">Stage is where the deal is. Quality is how good it looks.</p>
+            <h3 className="text-sm font-bold text-[#111827]">Favourites & Tags</h3>
+            <p className="text-[13px] text-[#6B7280] mt-1">Star priority leads or add tags so your team can filter them fast.</p>
           </div>
           <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4">
             <ListChecks className="w-4 h-4 text-[#294238] mb-2" />
@@ -82,25 +77,6 @@ export default function CrmHelpPage() {
                 <p className="text-sm text-[#4B5563] flex-1">{STAGE_NOTES[stage]}</p>
               </div>
             ))}
-          </div>
-        </div>
-
-        <div className="bg-white border border-[#ECEEF2] rounded-2xl p-6">
-          <h3 className="text-base font-bold text-[#111827] mb-1">Lead quality (Hot / Warm / Cold)</h3>
-          <p className="text-sm text-[#9CA3AF] mb-4">Set with the Score slider — this is separate from the stage.</p>
-          <div className="flex flex-wrap gap-3">
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F8F9FB]">
-              <LeadQualityBadge score={9} />
-              <span className="text-sm text-[#4B5563]">Score 8–10 · prioritize these first</span>
-            </div>
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F8F9FB]">
-              <LeadQualityBadge score={5} />
-              <span className="text-sm text-[#4B5563]">Score 4–7 · worth pursuing</span>
-            </div>
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F8F9FB]">
-              <LeadQualityBadge score={2} />
-              <span className="text-sm text-[#4B5563]">Score 0–3 · low priority</span>
-            </div>
           </div>
         </div>
 

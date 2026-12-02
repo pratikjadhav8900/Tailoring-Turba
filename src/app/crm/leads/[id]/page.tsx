@@ -4,8 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
-import { LeadQualityBadge } from "@/components/crm/ui/LeadQualityBadge";
-import { LeadScoreBar } from "@/components/crm/ui/LeadScoreBar";
 import { LeadTasksPanel } from "@/components/crm/leads/LeadTasksPanel";
 import { LeadTagEditor } from "@/components/crm/leads/LeadTagEditor";
 import { LEAD_SOURCE_LABELS, LEAD_STAGE_LABELS, LEAD_STAGE_ORDER, PRODUCT_CATEGORIES } from "@/types/crm";
@@ -225,7 +223,6 @@ export default function LeadDetailPage() {
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <LeadStatusBadge status={lead.status} />
-              <LeadQualityBadge score={lead.score} />
             </div>
 
             <div className="mt-4">
@@ -297,20 +294,6 @@ export default function LeadDetailPage() {
                     <option key={rep.id} value={rep.id}>{rep.name}</option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label className="block text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1">Score</label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="range"
-                    min={0}
-                    max={10}
-                    value={lead.score}
-                    onChange={(e) => patchLead({ score: Number(e.target.value) })}
-                    className="flex-1 accent-[#294238]"
-                  />
-                  <LeadScoreBar score={lead.score} />
-                </div>
               </div>
               <div>
                 <label className="block text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1">Next Follow-up</label>

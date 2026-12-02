@@ -4,8 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
-import { LeadQualityBadge } from "@/components/crm/ui/LeadQualityBadge";
-import { LeadScoreBar } from "@/components/crm/ui/LeadScoreBar";
 import { AddLeadModal } from "@/components/crm/leads/AddLeadModal";
 import { ImportLeadsModal } from "@/components/crm/leads/ImportLeadsModal";
 import { AdvancedFiltersDrawer, EMPTY_FILTERS } from "@/components/crm/leads/AdvancedFiltersDrawer";
@@ -31,11 +29,10 @@ const TABS: { key: string; label: string }[] = [
   { key: "new", label: "New" },
   { key: "assigned-to-me", label: "Assigned to me" },
   { key: "overdue", label: "Overdue" },
-  { key: "hot", label: "Hot" },
 ];
 
 function exportLeadsToCsv(leads: CrmLead[]) {
-  const headers = ["Name", "Phone", "Email", "Company", "Stage", "Source", "Score", "Product Category", "Expected Value", "Assigned To", "Created At"];
+  const headers = ["Name", "Phone", "Email", "Company", "Stage", "Source", "Product Category", "Expected Value", "Assigned To", "Created At"];
   const rows = leads.map((l) => [
     l.name,
     l.phone || "",
@@ -43,7 +40,6 @@ function exportLeadsToCsv(leads: CrmLead[]) {
     l.companyName || "",
     LEAD_STAGE_LABELS[l.status] || l.status,
     l.source,
-    String(l.score),
     l.productCategory || "",
     l.expectedValue != null ? String(l.expectedValue) : "",
     l.assignedTo?.name || "",
@@ -72,7 +68,6 @@ function countActiveFilters(f: AdvancedFilters) {
   return (
     f.statuses.length +
     f.sources.length +
-    (f.quality ? 1 : 0) +
     (f.assignedToId ? 1 : 0) +
     (f.dateFrom ? 1 : 0) +
     (f.dateTo ? 1 : 0) +
@@ -104,7 +99,6 @@ export default function CrmLeadsPage() {
       if (search.trim()) params.set("search", search.trim());
       filters.statuses.forEach((s) => params.append("statuses", s));
       filters.sources.forEach((s) => params.append("sources", s));
-      if (filters.quality) params.set("quality", filters.quality);
       if (filters.assignedToId) params.set("assignedToId", filters.assignedToId);
       if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
       if (filters.dateTo) params.set("dateTo", filters.dateTo);
@@ -284,27 +278,25 @@ export default function CrmLeadsPage() {
                 <th>Company</th>
                 <th>Contact</th>
                 <th>Stage</th>
-                <th>Quality</th>
                 <th>Owner</th>
                 <th>Source</th>
                 <th>Interested In</th>
                 <th>Expected Value</th>
                 <th>Next Follow-up</th>
-                <th>Score</th>
                 <th>Created</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={12} className="text-center text-sm text-[#9CA3AF] py-8">
+                  <td colSpan={11} className="text-center text-sm text-[#9CA3AF] py-8">
                     Loading leads...
                   </td>
                 </tr>
               )}
               {!loading && leads.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="text-center text-sm text-[#9CA3AF] py-8">
+                  <td colSpan={11} className="text-center text-sm text-[#9CA3AF] py-8">
                     No leads found.
                   </td>
                 </tr>
@@ -337,9 +329,6 @@ export default function CrmLeadsPage() {
                     <td>
                       <LeadStatusBadge status={lead.status} />
                     </td>
-                    <td>
-                      <LeadQualityBadge score={lead.score} />
-                    </td>
                     <td className="text-[#6B7280]">{lead.assignedTo?.name || "Unassigned"}</td>
                     <td className="text-[#6B7280]">{LEAD_SOURCE_LABELS[lead.source] || lead.source}</td>
                     <td className="text-[#6B7280]">
@@ -348,9 +337,6 @@ export default function CrmLeadsPage() {
                     </td>
                     <td className="text-[#6B7280]">{lead.expectedValue ? `₹${lead.expectedValue.toLocaleString("en-IN")}` : "—"}</td>
                     <td className="text-[#6B7280]">{lead.nextFollowUpAt ? new Date(lead.nextFollowUpAt).toLocaleDateString() : "—"}</td>
-                    <td>
-                      <LeadScoreBar score={lead.score} />
-                    </td>
                     <td className="text-[#6B7280]">{new Date(lead.createdAt).toLocaleDateString()}</td>
                   </tr>
                 ))}

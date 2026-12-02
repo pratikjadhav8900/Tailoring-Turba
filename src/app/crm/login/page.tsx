@@ -105,7 +105,7 @@ function CrmLoginForm() {
             </div>
             <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 py-3">
               <TrendingUp className="w-4 h-4 shrink-0" />
-              <span className="text-sm font-semibold">Track score, status and follow-ups in one view</span>
+              <span className="text-sm font-semibold">Track stage, status and follow-ups in one view</span>
             </div>
           </div>
         </div>

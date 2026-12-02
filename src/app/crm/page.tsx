@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CrmLayout } from "@/components/crm/layout/CrmLayout";
 import { Sparkline } from "@/components/crm/ui/Sparkline";
 import { LeadStatusBadge } from "@/components/crm/ui/LeadStatusBadge";
-import { ArrowUpRight, ArrowDownRight, Flame, Clock, Target, Trophy } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, Users, Clock, Target, Trophy } from "lucide-react";
 import type { CrmLead } from "@/types/crm";
 
 interface DashboardStats {
@@ -118,9 +118,9 @@ export default function CrmDashboardPage() {
               icon={<Trophy className="w-3.5 h-3.5" />}
             />
             <StatCard
-              label="Hot Leads"
-              value={stats?.hotLeads.value ?? 0}
-              icon={<Flame className="w-3.5 h-3.5 text-[#DC2626]" />}
+              label="Total Leads"
+              value={stats?.totalLeads ?? 0}
+              icon={<Users className="w-3.5 h-3.5 text-[#294238]" />}
             />
             <StatCard
               label="Avg Response Time"
