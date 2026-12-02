@@ -185,25 +185,26 @@ export default function LeadDetailPage() {
       pageTitle={lead.name}
       pageSubtitle={lead.companyName || "Lead Details"}
       headerAction={
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => router.push("/crm/leads")}
-            className="h-9 px-3.5 rounded-full bg-white border border-[#ECEEF2] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5"
+            className="h-9 px-2.5 sm:px-3.5 rounded-full bg-white border border-[#ECEEF2] text-[#4B5563] hover:text-[#111827] text-sm font-semibold flex items-center gap-1.5"
+            aria-label="Back to leads"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Back</span>
           </button>
           {!lead.convertedUserId && lead.status === "CONVERTED" && (
             <button
               onClick={handleConvert}
               disabled={converting}
-              className="h-9 px-4 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold flex items-center gap-1.5"
+              className="h-9 px-3 sm:px-4 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {converting ? "Converting…" : "Convert to Customer"}
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              {converting ? "Converting…" : "Convert"}
             </button>
           )}
-          <button onClick={handleDelete} className="w-9 h-9 rounded-full bg-white border border-[#ECEEF2] text-red-500 hover:bg-red-50 flex items-center justify-center">
+          <button onClick={handleDelete} className="w-9 h-9 rounded-full bg-white border border-[#ECEEF2] text-red-500 hover:bg-red-50 flex items-center justify-center shrink-0" aria-label="Delete lead">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -211,8 +212,8 @@ export default function LeadDetailPage() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left: Lead info (always visible) */}
-        <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5">
+        <div className="lg:col-span-1 space-y-4 min-w-0">
+          <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4 sm:p-5 min-w-0">
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[#111827]">{lead.name}</h2>
@@ -229,14 +230,14 @@ export default function LeadDetailPage() {
               <LeadTagEditor leadId={lead.id} assignedTags={lead.tags || []} onChange={fetchLead} />
             </div>
 
-            <div className="mt-4 space-y-2.5 text-base">
+            <div className="mt-4 space-y-2.5 text-sm sm:text-base">
               {lead.phone && (
-                <div className="flex items-center justify-between gap-2 text-[#4B5563]">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                    <a href={`tel:${lead.phone}`} className="hover:text-[#294238]">{lead.phone}</a>
+                <div className="flex items-center justify-between gap-2 flex-wrap text-[#4B5563]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Phone className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
+                    <a href={`tel:${lead.phone}`} className="hover:text-[#294238] truncate">{lead.phone}</a>
                   </div>
-                  <label className="flex items-center gap-1 text-xs text-[#9CA3AF] cursor-pointer" title="Excludes this lead from all WhatsApp broadcasts">
+                  <label className="flex items-center gap-1.5 text-xs text-[#9CA3AF] cursor-pointer shrink-0" title="Excludes this lead from all WhatsApp broadcasts">
                     <input
                       type="checkbox"
                       checked={lead.whatsappOptOut}
@@ -247,32 +248,32 @@ export default function LeadDetailPage() {
                 </div>
               )}
               {lead.email && (
-                <div className="flex items-center gap-2 text-[#4B5563]">
-                  <Mail className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  <a href={`mailto:${lead.email}`} className="hover:text-[#294238]">{lead.email}</a>
+                <div className="flex items-start gap-2 text-[#4B5563] min-w-0">
+                  <Mail className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0 mt-1" />
+                  <a href={`mailto:${lead.email}`} className="hover:text-[#294238] break-all min-w-0">{lead.email}</a>
                 </div>
               )}
               {lead.companyName && (
-                <div className="flex items-center gap-2 text-[#4B5563]">
-                  <Building2 className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  {lead.companyName}
+                <div className="flex items-start gap-2 text-[#4B5563] min-w-0">
+                  <Building2 className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0 mt-1" />
+                  <span className="break-words min-w-0">{lead.companyName}</span>
                 </div>
               )}
               {lead.city && (
-                <div className="flex items-center gap-2 text-[#4B5563]">
-                  <MapPin className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  {lead.city}
+                <div className="flex items-start gap-2 text-[#4B5563] min-w-0">
+                  <MapPin className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0 mt-1" />
+                  <span className="break-words min-w-0">{lead.city}</span>
                 </div>
               )}
             </div>
 
-            <div className="mt-5 pt-5 border-t border-[#ECEEF2] space-y-3">
-              <div>
+            <div className="mt-5 pt-5 border-t border-[#ECEEF2] space-y-3 min-w-0">
+              <div className="min-w-0">
                 <label className="block text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1">Stage</label>
                 <select
                   value={lead.status}
                   onChange={(e) => handleStatusChange(e.target.value as LeadStage)}
-                  className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#294238] outline-none"
+                  className="block w-full max-w-full min-w-0 bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#294238] outline-none"
                 >
                   {LEAD_STAGE_ORDER.map((s) => (
                     <option key={s} value={s}>{LEAD_STAGE_LABELS[s]}</option>
@@ -282,12 +283,12 @@ export default function LeadDetailPage() {
                   <p className="text-[13px] text-[#DC2626] mt-1">Reason: {lead.lostReason}</p>
                 )}
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1">Assigned To</label>
                 <select
                   value={lead.assignedToId || ""}
                   onChange={(e) => patchLead({ assignedToId: e.target.value || null })}
-                  className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#294238] outline-none"
+                  className="block w-full max-w-full min-w-0 bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#294238] outline-none"
                 >
                   <option value="">Unassigned</option>
                   {salesReps.map((rep) => (
@@ -295,36 +296,36 @@ export default function LeadDetailPage() {
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-0 overflow-hidden">
                 <label className="block text-[13px] font-semibold text-[#9CA3AF] uppercase mb-1">Next Follow-up</label>
                 <input
                   type="date"
                   value={lead.nextFollowUpAt ? String(lead.nextFollowUpAt).slice(0, 10) : ""}
                   onChange={(e) => patchLead({ nextFollowUpAt: e.target.value || null })}
-                  className="w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#294238] outline-none"
+                  className="block w-full max-w-full min-w-0 appearance-none bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm font-semibold text-[#111827] focus:border-[#294238] outline-none min-h-[38px]"
                 />
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-[#ECEEF2] rounded-2xl p-5 space-y-2.5 text-base">
+          <div className="bg-white border border-[#ECEEF2] rounded-2xl p-4 sm:p-5 space-y-3 text-sm sm:text-base min-w-0">
             <h3 className="text-sm font-bold text-[#111827] uppercase mb-1">Lead Details</h3>
-            <div className="flex justify-between text-[#4B5563]">
-              <span className="text-[#9CA3AF]">Source</span>
-              <span className="font-medium">{LEAD_SOURCE_LABELS[lead.source] || lead.source}</span>
+            <div className="flex items-center justify-between gap-3 text-[#4B5563]">
+              <span className="text-[#9CA3AF] shrink-0 whitespace-nowrap">Source</span>
+              <span className="font-medium text-right min-w-0 truncate">{LEAD_SOURCE_LABELS[lead.source] || lead.source}</span>
             </div>
             {lead.sourceDetail && (
-              <div className="flex justify-between text-[#4B5563]">
-                <span className="text-[#9CA3AF]">Campaign</span>
-                <span className="font-medium">{lead.sourceDetail}</span>
+              <div className="flex items-center justify-between gap-3 text-[#4B5563]">
+                <span className="text-[#9CA3AF] shrink-0 whitespace-nowrap">Campaign</span>
+                <span className="font-medium text-right min-w-0 truncate">{lead.sourceDetail}</span>
               </div>
             )}
-            <div className="flex justify-between text-[#4B5563] items-center">
-              <span className="text-[#9CA3AF]">Product Category</span>
+            <div className="flex items-center justify-between gap-3 text-[#4B5563]">
+              <span className="text-[#9CA3AF] shrink-0 whitespace-nowrap">Product Category</span>
               <select
                 value={lead.productCategory || ""}
                 onChange={(e) => patchLead({ productCategory: e.target.value || null })}
-                className="font-medium text-right bg-transparent outline-none cursor-pointer"
+                className="font-medium text-right bg-transparent outline-none cursor-pointer min-w-0 max-w-[55%] truncate"
               >
                 <option value="">—</option>
                 {PRODUCT_CATEGORIES.map((c) => (
@@ -333,36 +334,39 @@ export default function LeadDetailPage() {
               </select>
             </div>
             {lead.quantity != null && (
-              <div className="flex justify-between text-[#4B5563]">
-                <span className="text-[#9CA3AF]">Quantity</span>
-                <span className="font-medium">{lead.quantity} pcs</span>
+              <div className="flex items-center justify-between gap-3 text-[#4B5563]">
+                <span className="text-[#9CA3AF] shrink-0 whitespace-nowrap">Quantity</span>
+                <span className="font-medium text-right shrink-0">{lead.quantity} pcs</span>
               </div>
             )}
-            <div className="flex justify-between text-[#4B5563] items-center">
-              <span className="text-[#9CA3AF]">Expected Value</span>
-              <input
-                type="number"
-                defaultValue={lead.expectedValue ?? ""}
-                onBlur={(e) => patchLead({ expectedValue: e.target.value ? Number(e.target.value) : null })}
-                placeholder="₹"
-                className="font-medium text-right w-28 bg-transparent outline-none border-b border-dashed border-transparent focus:border-[#294238]"
-              />
+            <div className="flex items-center justify-between gap-3 text-[#4B5563]">
+              <span className="text-[#9CA3AF] shrink-0 whitespace-nowrap">Expected Value</span>
+              <div className="flex items-center gap-1 border border-[#E5E7EB] rounded-lg px-2.5 py-1 bg-[#F9FAFB] focus-within:border-[#294238] focus-within:bg-white shrink-0">
+                <span className="text-sm text-[#9CA3AF]">₹</span>
+                <input
+                  type="number"
+                  defaultValue={lead.expectedValue ?? ""}
+                  onBlur={(e) => patchLead({ expectedValue: e.target.value ? Number(e.target.value) : null })}
+                  placeholder="0"
+                  className="font-medium text-right w-20 bg-transparent outline-none text-sm text-[#111827]"
+                />
+              </div>
             </div>
-            <div className="flex justify-between text-[#4B5563]">
-              <span className="text-[#9CA3AF]">Created</span>
-              <span className="font-medium">{new Date(lead.createdAt).toLocaleDateString()}</span>
+            <div className="flex items-center justify-between gap-3 text-[#4B5563]">
+              <span className="text-[#9CA3AF] shrink-0 whitespace-nowrap">Created</span>
+              <span className="font-medium text-right shrink-0">{new Date(lead.createdAt).toLocaleDateString()}</span>
             </div>
             {lead.requirements && (
               <div className="pt-2 border-t border-[#ECEEF2]">
                 <span className="text-[#9CA3AF] block mb-1">Requirements</span>
-                <p className="text-[#4B5563] leading-relaxed">{lead.requirements}</p>
+                <p className="text-[#4B5563] leading-relaxed break-words">{lead.requirements}</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Right: tabbed workspace */}
-        <div className="lg:col-span-2 bg-white border border-[#ECEEF2] rounded-2xl p-5">
+        <div className="lg:col-span-2 bg-white border border-[#ECEEF2] rounded-2xl p-4 sm:p-5 min-w-0">
           <div className="flex items-center gap-1 border-b border-[#ECEEF2] mb-5 overflow-x-auto">
             {TABS.map((t) => (
               <button

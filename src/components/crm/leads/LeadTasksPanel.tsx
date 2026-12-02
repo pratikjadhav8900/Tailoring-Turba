@@ -31,7 +31,7 @@ const PRIORITY_STYLES: Record<LeadTaskPriority, string> = {
 };
 
 const inputCls =
-  "w-full bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none";
+  "block w-full max-w-full min-w-0 appearance-none bg-white border border-[#D1D5DB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:border-[#294238] focus:ring-2 focus:ring-[#294238]/20 outline-none";
 
 export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmployees, onChange }) => {
   const [showForm, setShowForm] = useState(false);
@@ -88,7 +88,7 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
 
       {showForm && (
         <form onSubmit={createTask} className="mb-5 p-4 rounded-xl bg-[#F8F9FB] border border-[#ECEEF2] space-y-2.5">
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <select className={inputCls} value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as LeadTaskType }))}>
               {Object.entries(LEAD_TASK_TYPE_LABELS).map(([v, l]) => (
                 <option key={v} value={v}>{l}</option>
@@ -101,7 +101,7 @@ export const LeadTasksPanel: React.FC<Props> = ({ leadId, tasks, assignableEmplo
             </select>
           </div>
           <input className={inputCls} placeholder="Task title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input type="datetime-local" className={inputCls} value={form.dueAt} onChange={(e) => setForm((f) => ({ ...f, dueAt: e.target.value }))} />
             <select className={inputCls} value={form.assignedToId} onChange={(e) => setForm((f) => ({ ...f, assignedToId: e.target.value }))}>
               <option value="">Assign to me</option>

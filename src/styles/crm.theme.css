@@ -56,6 +56,14 @@
   margin: 0;
 }
 
+.crm-root input[type="date"],
+.crm-root input[type="datetime-local"],
+.crm-root input[type="time"] {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .crm-clean-table {
   width: 100%;
   border-collapse: separate;
