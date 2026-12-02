@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sanitize } from "@/lib/sanitize";
 import { generateInvoicePdf, InvoiceOrder } from "@/lib/pdf";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { ingestInboundLead } from "@/lib/crm/inbound-leads";
 
 export async function POST(req: NextRequest) {
   try {
@@ -39,7 +40,16 @@ export async function POST(req: NextRequest) {
     // `quantity` is interpolated into HTML emails and the subject line: reduce it to a plain bounded integer
     quantity = Math.min(1000000, Math.max(0, parseInt(String(quantity ?? ""), 10) || 0)) || "";
 
-    // Sanitize all inputs
+    // Keep plain trimmed values for CRM Lead storage (HTML entities from `sanitize` are for email bodies only)
+    const rawName = String(name).trim();
+    const rawEmail = email;
+    const rawPhone = String(phone).trim();
+    const rawCompany = company ? String(company).trim() : "";
+    const rawMessage = String(message).trim();
+    const numericQuantity = typeof quantity === "number" ? quantity : 0;
+    const numericTotal = typeof totalAmount === "number" && Number.isFinite(totalAmount) && totalAmount > 0 ? totalAmount : null;
+
+    // Sanitize all inputs for HTML emails and Inquiry storage
     name = sanitize(name);
     email = sanitize(email);
     phone = sanitize(phone);
@@ -58,6 +68,29 @@ export async function POST(req: NextRequest) {
         requirements: message,
       }
     });
+
+    // 0b. Also ingest into Sales CRM pipeline (best-effort so email/inquiry response never fails)
+    try {
+      await ingestInboundLead({
+        name: rawName,
+        email: rawEmail,
+        phone: rawPhone,
+        companyName: rawCompany || null,
+        requirements: rawMessage,
+        quantity: numericQuantity || null,
+        expectedValue: numericTotal,
+        source: "WEBSITE",
+        sourceDetail: Array.isArray(cartItems) && cartItems.length > 0 ? "Website Quote Cart" : "Website Contact Form",
+        activityType: "EMAIL",
+        activityNote: rawMessage,
+        metadata: {
+          channel: "website_contact",
+          cartItemCount: Array.isArray(cartItems) ? cartItems.length : 0,
+        },
+      });
+    } catch (crmErr) {
+      console.error("[CONTACT_FORM_CRM_SYNC_ERROR]", crmErr);
+    }
 
     // 1. Generate Pro Forma Invoice if cartItems exist
     let attachments: { filename: string; content: Buffer; contentType: string }[] = [];

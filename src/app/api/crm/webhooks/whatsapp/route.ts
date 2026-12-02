@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { ingestInboundLead } from "@/lib/crm/inbound-leads";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,53 @@ const STATUS_MAP: Record<string, { status: "DELIVERED" | "READ" | "FAILED"; fiel
   failed: { status: "FAILED", field: "failedAt" },
 };
 
-/** Delivery-status updates for messages we sent (sent/delivered/read/failed) — same HMAC pattern as the Meta Lead Ads webhook. */
+function extractWhatsAppMessageSummary(msg: any): string | null {
+  const type = String(msg?.type || "");
+  if (type === "reaction" || type === "system" || type === "unsupported") {
+    return null;
+  }
+  if (type === "text" && msg.text?.body) {
+    return String(msg.text.body).trim();
+  }
+  if (type === "button" && msg.button?.text) {
+    return String(msg.button.text).trim();
+  }
+  if (type === "interactive") {
+    const reply =
+      msg.interactive?.button_reply?.title ||
+      msg.interactive?.list_reply?.title ||
+      msg.interactive?.nfm_reply?.body;
+    if (reply) return String(reply).trim();
+  }
+  if (type === "image") {
+    return msg.image?.caption ? `[Image] ${msg.image.caption}` : "[Image attachment]";
+  }
+  if (type === "document") {
+    const filename = msg.document?.filename || "file";
+    return msg.document?.caption ? `[Document: ${filename}] ${msg.document.caption}` : `[Document: ${filename}]`;
+  }
+  if (type === "video") {
+    return msg.video?.caption ? `[Video] ${msg.video.caption}` : "[Video attachment]";
+  }
+  if (type === "audio") {
+    return "[Voice / Audio message]";
+  }
+  if (type === "location") {
+    const label = msg.location?.name || (msg.location ? `${msg.location.latitude}, ${msg.location.longitude}` : "");
+    return label ? `[Location: ${label}]` : "[Location]";
+  }
+  if (type === "contacts") {
+    return "[Shared contact]";
+  }
+  return `[WhatsApp ${type || "message"}]`;
+}
+
+/**
+ * Handles both:
+ * 1. Delivery-status updates (`statuses[]`) for outbound WhatsApp broadcasts.
+ * 2. Inbound WhatsApp messages (`messages[]` — direct chats and Click-to-WhatsApp ads),
+ *    creating or updating a CRM Lead and logging an inbound WHATSAPP activity.
+ */
 export async function POST(req: NextRequest) {
   try {
     const rawBody = await req.text();
@@ -49,6 +96,8 @@ export async function POST(req: NextRequest) {
     const body = JSON.parse(rawBody);
     const entries = Array.isArray(body.entry) ? body.entry : [];
     let updated = 0;
+    let leadsCreated = 0;
+    let messagesLogged = 0;
 
     for (const entry of entries) {
       for (const change of entry.changes || []) {
@@ -71,10 +120,56 @@ export async function POST(req: NextRequest) {
           });
           updated += result.count;
         }
+
+        const contacts = Array.isArray(change.value?.contacts) ? change.value.contacts : [];
+        const contactNames = new Map<string, string>();
+        for (const c of contacts) {
+          if (c?.wa_id && c?.profile?.name) {
+            contactNames.set(String(c.wa_id), String(c.profile.name));
+          }
+        }
+
+        const messages = Array.isArray(change.value?.messages) ? change.value.messages : [];
+        for (const msg of messages) {
+          if (!msg?.from || !msg?.id) continue;
+          const summary = extractWhatsAppMessageSummary(msg);
+          if (!summary) continue;
+
+          const waId = String(msg.from).trim();
+          const e164Phone = waId.startsWith("+") ? waId : `+${waId}`;
+          const contactName = contactNames.get(waId) || null;
+          const referral = msg.referral || null;
+          const sourceDetail = referral
+            ? `Click-to-WhatsApp Ad${referral.headline ? `: ${referral.headline}` : ""}`
+            : "Inbound WhatsApp";
+
+          const result = await ingestInboundLead({
+            name: contactName,
+            phone: e164Phone,
+            requirements: summary,
+            source: "WHATSAPP",
+            sourceDetail,
+            externalLeadId: String(msg.id),
+            activityType: "WHATSAPP",
+            activityNote: summary,
+            activityExternalId: String(msg.id),
+            metadata: {
+              direction: "inbound",
+              waId,
+              waMessageId: String(msg.id),
+              messageType: msg.type || "text",
+              timestamp: msg.timestamp || null,
+              referral,
+            },
+          });
+
+          if (result.created) leadsCreated++;
+          if (!result.deduplicated) messagesLogged++;
+        }
       }
     }
 
-    return NextResponse.json({ success: true, updated });
+    return NextResponse.json({ success: true, updated, leadsCreated, messagesLogged });
   } catch (error: any) {
     console.error("[WHATSAPP_WEBHOOK_ERROR]", error);
     return NextResponse.json({ success: false }, { status: 200 });
