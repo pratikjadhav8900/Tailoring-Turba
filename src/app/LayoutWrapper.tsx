@@ -14,6 +14,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [isOpsHost, setIsOpsHost] = useState(false);
+  const [isCrmHost, setIsCrmHost] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -21,6 +22,9 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
       const h = window.location.hostname.toLowerCase();
       if (h.startsWith("ops.") || h.startsWith("ops-")) {
         setIsOpsHost(true);
+      }
+      if (h.startsWith("crm.") || h.startsWith("crm-")) {
+        setIsCrmHost(true);
       }
 
       // Ignore third-party browser extension injection crashes (e.g. Urban VPN M_ID error)
@@ -49,7 +53,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const isDashboardPage = pathname?.startsWith("/dashboard");
   const isCustomizer = pathname?.startsWith("/customizer");
   const isOpsPage = pathname?.startsWith("/ops") || isOpsHost;
-  const isCrmPage = pathname?.startsWith("/crm");
+  const isCrmPage = pathname?.startsWith("/crm") || isCrmHost;
 
   const hideNavigation = isAuthPage || isAdminPage || isDashboardPage || isCustomizer || isOpsPage || isCrmPage;
   const hideMobileNav = isAuthPage || isAdminPage || isCustomizer || isOpsPage || isCrmPage;
