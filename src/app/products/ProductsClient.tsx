@@ -60,19 +60,19 @@ const GENDER_CONFIG: Record<Gender, {
 }> = {
   Men: {
     label: "Men",
-    hero: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=1920&q=80",
+    hero: "/images/catalogue/men-hero.jpg",
     heroTitle: "Men's Catalogue",
     categories: ["All", "T-Shirts", "Shirts", "Trousers", "Polos", "Crewnecks", "Hoodies", "Jackets", "Oversized", "Uniforms"],
   },
   Women: {
     label: "Women",
-    hero: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1920&q=80",
+    hero: "/images/catalogue/women-hero.jpg",
     heroTitle: "Women's Catalogue",
     categories: ["All", "Tops", "Kurtis", "Dresses", "Leggings", "Crop Tops", "Hoodies", "Jackets", "Oversized", "Uniforms"],
   },
   Kids: {
     label: "Kids",
-    hero: "https://images.unsplash.com/photo-1471286174890-9c112ac6823d?w=1920&q=80",
+    hero: "/images/catalogue/kids-hero.jpg",
     heroTitle: "Kids' Catalogue",
     categories: ["All", "T-Shirts", "Shirts", "Shorts", "Polos", "Hoodies", "Uniforms", "Sets"],
   },
