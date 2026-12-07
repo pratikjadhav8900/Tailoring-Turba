@@ -130,7 +130,7 @@ export default function ProductRailShowcase() {
       autoplay
       eyebrow="Pune's Premier B2B Manufacturer"
       heading="Built for innovators like you. We create customized apparel on which you express your individuality."
-      caption="Brush along the rail or tap a piece — polos, dryfit tees, shirts, jackets and hoodies, turned to show every angle."
+      caption="Brush along the rail to see every angle, or tap a piece to open it — polos, dryfit tees, shirts, jackets and hoodies."
       action={
         <Link
           href="/products"

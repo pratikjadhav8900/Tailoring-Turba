@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 
 export type GarmentKind = "tee" | "knit" | "hoodie" | "shirt" | "jacket" | "coat";
 
@@ -26,7 +27,7 @@ export interface RailGarment {
   tag?: string;
   /** Short facts listed in the detail view. */
   details?: string[];
-  /** Optional link to a full product page, shown as a CTA in the detail view. */
+  /** Product page opened when the piece is clicked; pieces without one open the detail view instead. */
   href?: string;
 }
 
@@ -787,12 +788,18 @@ export function ClothingRailHero({
     return () => window.clearTimeout(timer);
   }, [playing, reduced, openIndex, count, interval, size.width, choose, active]);
 
+  const router = useRouter();
   const open = React.useCallback((index: number) => {
     stop();
     setActive(index);
+    const href = items[index]?.href;
+    if (href) {
+      router.push(href);
+      return;
+    }
     setOpenIndex(index);
     onOpenChange?.(index);
-  }, [onOpenChange, stop]);
+  }, [items, onOpenChange, router, stop]);
 
   const close = React.useCallback(() => {
     setOpenIndex(null);
@@ -1228,14 +1235,6 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
               </button>
             ))}
           </div>
-          {item.href && (
-            <a
-              href={item.href}
-              className="mt-2 inline-flex w-fit items-center gap-1.5 self-center rounded-full border border-border px-4 py-2 text-xs font-medium tracking-wide text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:self-start"
-            >
-              View full product
-            </a>
-          )}
         </div>
       </div>
     </div>,
