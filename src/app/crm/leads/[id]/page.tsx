@@ -55,7 +55,7 @@ function ActivityFeed({ items }: { items: NonNullable<CrmLead["activities"]> }) 
               </span>
               <span className="text-[13px] text-[#9CA3AF] shrink-0">{new Date(activity.createdAt).toLocaleString()}</span>
             </div>
-            {activity.note && <p className="text-base text-[#4B5563] mt-1">{activity.note}</p>}
+            {activity.note && <p className="text-base text-[#4B5563] mt-1 whitespace-pre-line">{activity.note}</p>}
           </div>
         </div>
       ))}
@@ -360,7 +360,7 @@ export default function LeadDetailPage() {
             {lead.requirements && (
               <div className="pt-2 border-t border-[#ECEEF2]">
                 <span className="text-[#9CA3AF] block mb-1">Requirements</span>
-                <p className="text-[#4B5563] leading-relaxed break-words">{lead.requirements}</p>
+                <p className="text-[#4B5563] leading-relaxed break-words whitespace-pre-line">{lead.requirements}</p>
               </div>
             )}
           </div>

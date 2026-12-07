@@ -7,6 +7,7 @@ export interface IngestInboundLeadInput {
   email?: string | null;
   phone?: string | null;
   companyName?: string | null;
+  city?: string | null;
   requirements?: string | null;
   quantity?: number | null;
   expectedValue?: number | null;
@@ -69,6 +70,7 @@ export async function ingestInboundLead(
   const cleanName = input.name?.trim() || "";
   const cleanEmail = input.email?.trim() || "";
   const cleanCompany = input.companyName?.trim() || "";
+  const cleanCity = input.city?.trim() || "";
   const cleanRequirements = input.requirements?.trim() || "";
   const { storedPhone, candidates: phoneCandidates } = buildPhoneCandidates(input.phone);
 
@@ -132,6 +134,7 @@ export async function ingestInboundLead(
     if (cleanEmail && !existing.email) patch.email = cleanEmail;
     if (storedPhone && !existing.phone) patch.phone = storedPhone;
     if (cleanCompany && !existing.companyName) patch.companyName = cleanCompany;
+    if (cleanCity && !existing.city) patch.city = cleanCity;
     if (cleanRequirements && !existing.requirements) patch.requirements = cleanRequirements;
     if (validQuantity && !existing.quantity) patch.quantity = validQuantity;
     if (validExpectedValue && !existing.expectedValue) patch.expectedValue = validExpectedValue;
@@ -162,6 +165,7 @@ export async function ingestInboundLead(
           email: cleanEmail || null,
           phone: storedPhone || null,
           companyName: cleanCompany || null,
+          city: cleanCity || null,
           requirements: cleanRequirements || null,
           quantity: validQuantity,
           expectedValue: validExpectedValue,

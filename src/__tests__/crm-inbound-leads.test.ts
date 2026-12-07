@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import crypto from "crypto";
 
 vi.mock("@/lib/prisma", () => {
@@ -36,6 +36,7 @@ vi.mock("@/lib/pdf", () => ({
 import { prisma } from "@/lib/prisma";
 import { ingestInboundLead, buildPhoneCandidates } from "@/lib/crm/inbound-leads";
 import { POST as whatsappWebhookPost } from "@/app/api/crm/webhooks/whatsapp/route";
+import { POST as metaWebhookPost } from "@/app/api/crm/webhooks/meta/route";
 import { POST as contactPost } from "@/app/api/contact/route";
 import { resetRateLimitStores } from "@/lib/rate-limit";
 
@@ -43,6 +44,10 @@ describe("CRM Inbound Lead Ingestion (Website & WhatsApp)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRateLimitStores();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("buildPhoneCandidates expands Indian E.164 and 10-digit formats", () => {
@@ -222,6 +227,112 @@ describe("CRM Inbound Lead Ingestion (Website & WhatsApp)", () => {
           source: "WHATSAPP",
           sourceDetail: "Click-to-WhatsApp Ad: Custom Hospitality Uniforms",
           requirements: "Hi, quote for 200 chef aprons",
+        }),
+      })
+    );
+  });
+
+  function signedMetaLeadgenRequest(secret: string) {
+    const payload = JSON.stringify({
+      object: "page",
+      entry: [
+        {
+          id: "page_1",
+          changes: [
+            {
+              field: "leadgen",
+              value: { leadgen_id: "lg_1", form_id: "form_1", page_id: "page_1", ad_id: "ad_1" },
+            },
+          ],
+        },
+      ],
+    });
+    const sig = "sha256=" + crypto.createHmac("sha256", secret).update(payload).digest("hex");
+    return new Request("http://localhost:3000/api/crm/webhooks/meta", {
+      method: "POST",
+      headers: { "x-hub-signature-256": sig },
+      body: payload,
+    });
+  }
+
+  const graphLead = {
+    form_id: "form_1",
+    ad_id: "ad_1",
+    campaign_id: "camp_1",
+    platform: "ig",
+    field_data: [
+      { name: "full_name", values: ["Meera Shah"] },
+      { name: "email", values: ["meera@example.com"] },
+      { name: "phone_number", values: ["+919812345678"] },
+      { name: "city", values: ["Pune"] },
+      { name: "how_many_pieces_do_you_need?", values: ["100-250"] },
+      { name: "which_product?", values: ["Hoodies"] },
+    ],
+  };
+  const graphForm = {
+    name: "Tshirt - Hoodies",
+    questions: [{ key: "how_many_pieces_do_you_need?", label: "How many pieces do you need?" }],
+  };
+
+  it("Meta webhook saves every form answer, city, and the campaign name", async () => {
+    process.env.META_APP_SECRET = "test_meta_secret";
+    process.env.META_PAGE_ACCESS_TOKEN = "page_token";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ ...graphLead, ad_name: "Hoodie Ad", campaign_name: "Winter Hoodies" })
+        )
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(graphForm)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    (prisma.lead.findFirst as any).mockResolvedValue(null);
+    (prisma.lead.create as any).mockResolvedValue({ id: "lead_meta_1" });
+    (prisma.leadActivity.create as any).mockResolvedValue({ id: "act_meta_1" });
+
+    const res = await metaWebhookPost(signedMetaLeadgenRequest("test_meta_secret") as any);
+
+    expect(await res.json()).toEqual({ success: true, created: 1 });
+    expect(prisma.lead.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          name: "Meera Shah",
+          email: "meera@example.com",
+          phone: "+919812345678",
+          city: "Pune",
+          source: "META_ADS",
+          externalLeadId: "lg_1",
+          sourceDetail: "Winter Hoodies · Instagram",
+          requirements: "How many pieces do you need?: 100-250\nWhich product?: Hoodies",
+        }),
+      })
+    );
+  });
+
+  it("Meta webhook falls back to the form name when ad/campaign names aren't permitted", async () => {
+    process.env.META_APP_SECRET = "test_meta_secret";
+    process.env.META_PAGE_ACCESS_TOKEN = "page_token";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 200 } }), { status: 403 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(graphLead)))
+      .mockResolvedValueOnce(new Response(JSON.stringify(graphForm)));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    (prisma.lead.findFirst as any).mockResolvedValue(null);
+    (prisma.lead.create as any).mockResolvedValue({ id: "lead_meta_2" });
+    (prisma.leadActivity.create as any).mockResolvedValue({ id: "act_meta_2" });
+
+    await metaWebhookPost(signedMetaLeadgenRequest("test_meta_secret") as any);
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(prisma.lead.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          name: "Meera Shah",
+          sourceDetail: "Tshirt - Hoodies · Instagram",
         }),
       })
     );
