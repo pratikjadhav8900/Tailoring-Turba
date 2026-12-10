@@ -27,6 +27,8 @@ const child = spawn(npxCmd, ['next', 'dev'], {
   cwd: rootDir,
   stdio: 'inherit',
   env: process.env,
+  // Node >= 20 refuses to spawn .cmd files on Windows without a shell (CVE-2024-27980).
+  shell: isWindows,
 });
 
 child.on('exit', (code) => {

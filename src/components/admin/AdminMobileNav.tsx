@@ -2,347 +2,135 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { signOut } from "next-auth/react";
-import { 
-  LayoutDashboard, 
-  Package, 
-  Shirt, 
-  ClipboardList, 
-  MoreHorizontal,
-  Layers,
-  Users,
-  Mail,
-  Calendar,
-  Briefcase,
-  CreditCard,
-  ArrowLeft,
-  LogOut,
-  X
-} from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, LogOut, MoreHorizontal, Package, Shirt, ClipboardList, X } from "lucide-react";
+import { ADMIN_NAV_ITEMS, type AdminNavCounts, isNavItemActive } from "./adminNav";
 import styles from "./AdminMobileNav.module.css";
 
-type AdminPrimaryTab = "dashboard" | "orders" | "products" | "leads" | "more";
-
-const MORE_ROUTES = [
-  "/admin/categories",
-  "/admin/users",
-  "/admin/inquiries",
-  "/admin/bookings",
-  "/admin/jobs",
-  "/admin/transactions",
+const PRIMARY = [
+  { href: "/admin", label: "Home", icon: LayoutDashboard },
+  { href: "/admin/orders", label: "Orders", icon: Package, badgeKey: "pendingOrders" as const },
+  { href: "/admin/products", label: "Products", icon: Shirt },
+  { href: "/admin/leads", label: "Leads", icon: ClipboardList },
 ];
 
-function isMoreRoute(pathname: string | null): boolean {
-  if (!pathname) return false;
-  return MORE_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`));
-}
+const MORE_ITEMS = ADMIN_NAV_ITEMS.filter((i) => !PRIMARY.some((p) => p.href === i.href));
 
-function getActiveAdminTab(pathname: string | null, isMoreOpen: boolean): AdminPrimaryTab {
-  if (isMoreOpen) return "more";
-  if (!pathname) return "dashboard";
-
-  if (pathname === "/admin") {
-    return "dashboard";
-  }
-
-  if (pathname === "/admin/orders" || pathname.startsWith("/admin/orders/")) {
-    return "orders";
-  }
-
-  if (pathname === "/admin/products" || pathname.startsWith("/admin/products/")) {
-    return "products";
-  }
-
-  if (pathname === "/admin/leads" || pathname.startsWith("/admin/leads/")) {
-    return "leads";
-  }
-
-  if (isMoreRoute(pathname)) {
-    return "more";
-  }
-
-  return "dashboard";
-}
-
-export default function AdminMobileNav({ role }: { role?: string }) {
+export default function AdminMobileNav({ counts }: { counts: AdminNavCounts }) {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Close sheet on route change
-  useEffect(() => {
-    setIsMoreOpen(false);
-  }, [pathname]);
-
-  // Handle escape key and lock body scroll
-  const handleCloseMore = useCallback(() => {
-    setIsMoreOpen(false);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isMoreOpen) {
-        handleCloseMore();
-      }
-    };
-
-    if (isMoreOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    } else {
-      document.body.style.overflow = "";
-    }
-
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", onKey);
     };
-  }, [isMoreOpen, handleCloseMore]);
+  }, [open, close]);
 
-  const activeTab = useMemo(() => getActiveAdminTab(pathname, isMoreOpen), [pathname, isMoreOpen]);
-
-  if (!mounted) return null;
-
-  const moreItems = [
-    {
-      label: "Categories",
-      desc: "Hierarchy & styles",
-      href: "/admin/categories",
-      icon: Layers,
-    },
-    {
-      label: "Users & B2B",
-      desc: "Clients & accounts",
-      href: "/admin/users",
-      icon: Users,
-    },
-    {
-      label: "Inquiries",
-      desc: "Customer messages",
-      href: "/admin/inquiries",
-      icon: Mail,
-    },
-    {
-      label: "Bookings",
-      desc: "Showroom visits",
-      href: "/admin/bookings",
-      icon: Calendar,
-    },
-    {
-      label: "Jobs",
-      desc: "Careers & applications",
-      href: "/admin/jobs",
-      icon: Briefcase,
-    },
-    {
-      label: "Transactions",
-      desc: "Ledger & payouts",
-      href: "/admin/transactions",
-      icon: CreditCard,
-    },
-  ];
+  const moreActive = MORE_ITEMS.some((i) => isNavItemActive(i.href, pathname));
+  const moreBadge = MORE_ITEMS.reduce((a, i) => a + (i.badgeKey ? counts[i.badgeKey] : 0), 0);
 
   return (
     <>
-      {/* ─── FLOATING 5-ITEM BOTTOM NAVIGATION BAR ─── */}
-      <nav className={styles.mobileNav} aria-label="Super Admin Mobile Navigation">
-        <div className={styles.container}>
-          
-          {/* 1. Dashboard */}
-          <Link
-            href="/admin"
-            className={`${styles.navItem} ${activeTab === "dashboard" ? styles.active : ""}`}
-            aria-current={activeTab === "dashboard" ? "page" : undefined}
-            aria-label="Dashboard"
-            onClick={handleCloseMore}
-          >
-            <div className={styles.pillContainer}>
-              {activeTab === "dashboard" && <div className={styles.activePill} aria-hidden="true" />}
-              <div className={styles.iconWrapper}>
-                <LayoutDashboard
-                  size={20}
-                  strokeWidth={activeTab === "dashboard" ? 2.25 : 1.75}
-                  className={styles.icon}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className={styles.label}>Dashboard</span>
-            </div>
-          </Link>
-
-          {/* 2. Orders */}
-          <Link
-            href="/admin/orders"
-            className={`${styles.navItem} ${activeTab === "orders" ? styles.active : ""}`}
-            aria-current={activeTab === "orders" ? "page" : undefined}
-            aria-label="Orders"
-            onClick={handleCloseMore}
-          >
-            <div className={styles.pillContainer}>
-              {activeTab === "orders" && <div className={styles.activePill} aria-hidden="true" />}
-              <div className={styles.iconWrapper}>
-                <Package
-                  size={20}
-                  strokeWidth={activeTab === "orders" ? 2.25 : 1.75}
-                  className={styles.icon}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className={styles.label}>Orders</span>
-            </div>
-          </Link>
-
-          {/* 3. Products */}
-          <Link
-            href="/admin/products"
-            className={`${styles.navItem} ${activeTab === "products" ? styles.active : ""}`}
-            aria-current={activeTab === "products" ? "page" : undefined}
-            aria-label="Products"
-            onClick={handleCloseMore}
-          >
-            <div className={styles.pillContainer}>
-              {activeTab === "products" && <div className={styles.activePill} aria-hidden="true" />}
-              <div className={styles.iconWrapper}>
-                <Shirt
-                  size={20}
-                  strokeWidth={activeTab === "products" ? 2.25 : 1.75}
-                  className={styles.icon}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className={styles.label}>Products</span>
-            </div>
-          </Link>
-
-          {/* 4. Leads */}
-          <Link
-            href="/admin/leads"
-            className={`${styles.navItem} ${activeTab === "leads" ? styles.active : ""}`}
-            aria-current={activeTab === "leads" ? "page" : undefined}
-            aria-label="Leads"
-            onClick={handleCloseMore}
-          >
-            <div className={styles.pillContainer}>
-              {activeTab === "leads" && <div className={styles.activePill} aria-hidden="true" />}
-              <div className={styles.iconWrapper}>
-                <ClipboardList
-                  size={20}
-                  strokeWidth={activeTab === "leads" ? 2.25 : 1.75}
-                  className={styles.icon}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className={styles.label}>Leads</span>
-            </div>
-          </Link>
-
-          {/* 5. More (Trigger for Bottom Sheet) */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${activeTab === "more" ? styles.active : ""}`}
-            aria-expanded={isMoreOpen}
-            aria-controls="admin-more-sheet"
-            aria-label="More Management Operations"
-            onClick={() => setIsMoreOpen(prev => !prev)}
-          >
-            <div className={styles.pillContainer}>
-              {activeTab === "more" && <div className={styles.activePill} aria-hidden="true" />}
-              <div className={styles.iconWrapper}>
-                <MoreHorizontal
-                  size={20}
-                  strokeWidth={activeTab === "more" ? 2.25 : 1.75}
-                  className={styles.icon}
-                  aria-hidden="true"
-                />
-              </div>
-              <span className={styles.label}>More</span>
-            </div>
-          </button>
-
-        </div>
+      <nav className={styles.bar} aria-label="Admin">
+        {PRIMARY.map((item) => {
+          const active = !open && isNavItemActive(item.href, pathname);
+          const badge = item.badgeKey ? counts[item.badgeKey] : 0;
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`${styles.tab} ${active ? styles.tabActive : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className={styles.iconWrap}>
+                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                {badge > 0 && <span className={styles.dot} aria-label={`${badge} need attention`} />}
+              </span>
+              <span className={styles.tabLabel}>{item.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          className={`${styles.tab} ${open || moreActive ? styles.tabActive : ""}`}
+          aria-expanded={open}
+          aria-controls="admin-more-sheet"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span className={styles.iconWrap}>
+            <MoreHorizontal size={20} strokeWidth={open || moreActive ? 2.2 : 1.8} aria-hidden="true" />
+            {moreBadge > 0 && <span className={styles.dot} aria-hidden="true" />}
+          </span>
+          <span className={styles.tabLabel}>More</span>
+        </button>
       </nav>
 
-      {/* ─── MORE BOTTOM SHEET & BACKDROP OVERLAY ─── */}
-      <div 
-        className={`${styles.overlay} ${isMoreOpen ? styles.overlayOpen : ""}`} 
-        onClick={handleCloseMore}
-        aria-hidden={!isMoreOpen}
-      />
+      <div className={`${styles.overlay} ${open ? styles.overlayOpen : ""}`} onClick={close} aria-hidden="true" />
 
-      <div 
+      <div
         id="admin-more-sheet"
-        className={`${styles.sheet} ${isMoreOpen ? styles.sheetOpen : ""}`}
+        className={`${styles.sheet} ${open ? styles.sheetOpen : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Operations Menu"
+        aria-label="More pages"
+        aria-hidden={!open}
       >
-        <div className={styles.dragHandle} />
-
-        <div className={styles.sheetHeader}>
-          <div>
-            <div className={styles.sheetBadge}>SUPER ADMIN PORTAL</div>
-            <h2 className={styles.sheetTitle}>More Operations</h2>
-          </div>
-          <button
-            type="button"
-            className={styles.closeBtn}
-            onClick={handleCloseMore}
-            aria-label="Close menu"
-          >
+        <div className={styles.handle} aria-hidden="true" />
+        <div className={styles.sheetHead}>
+          <h2 className={styles.sheetTitle}>More</h2>
+          <button type="button" className={styles.close} onClick={close} aria-label="Close" tabIndex={open ? 0 : -1}>
             <X size={18} />
           </button>
         </div>
 
-        {/* 2-Column Grid of the remaining 6 destinations */}
-        <div className={styles.moreGrid}>
-          {moreItems.map((item) => {
-            const isItemActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            const IconComp = item.icon;
-
+        <ul className={styles.list}>
+          {MORE_ITEMS.map((item) => {
+            const active = isNavItemActive(item.href, pathname);
+            const badge = item.badgeKey ? counts[item.badgeKey] : 0;
+            const Icon = item.icon;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`${styles.gridCard} ${isItemActive ? styles.gridCardActive : ""}`}
-                onClick={handleCloseMore}
-              >
-                <div className={styles.cardIconRow}>
-                  <div className={styles.cardIconWrap}>
-                    <IconComp size={18} strokeWidth={isItemActive ? 2.2 : 1.8} />
-                  </div>
-                  {isItemActive && <span className={styles.activeDot} />}
-                </div>
-                <div>
-                  <div className={styles.cardLabel}>{item.label}</div>
-                  <div className={styles.cardDesc}>{item.desc}</div>
-                </div>
-              </Link>
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`${styles.row} ${active ? styles.rowActive : ""}`}
+                  onClick={close}
+                  tabIndex={open ? 0 : -1}
+                >
+                  <span className={styles.rowIcon}>
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowLabel}>{item.label}</span>
+                    <span className={styles.rowDesc}>{item.desc}</span>
+                  </span>
+                  {badge > 0 && <span className={styles.badge}>{badge}</span>}
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {/* Quick Utilities Footer */}
-        <div className={styles.sheetFooter}>
-          <Link
-            href="/"
-            className={styles.footerBtn}
-            onClick={handleCloseMore}
-          >
-            <ArrowLeft size={15} />
-            <span>Storefront</span>
+        <div className={styles.footer}>
+          <Link href="/" className={styles.footerBtn} onClick={close} tabIndex={open ? 0 : -1}>
+            View store <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
           <button
             type="button"
-            className={`${styles.footerBtn} ${styles.footerBtnLogout}`}
+            className={`${styles.footerBtn} ${styles.signOut}`}
             onClick={() => signOut({ callbackUrl: "/" })}
+            tabIndex={open ? 0 : -1}
           >
-            <LogOut size={15} />
-            <span>Sign Out</span>
+            <LogOut size={15} aria-hidden="true" /> Sign out
           </button>
         </div>
       </div>

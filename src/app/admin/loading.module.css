@@ -1,178 +1,96 @@
-/* ============================================================
-   TAILORING TURBA — ADMIN LOADING SKELETON
-   Visual System: Low-Contrast Geometric Shimmer, Static on Reduced Motion
-   ============================================================ */
-
-.loadingContainer {
+.wrap {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: 100%;
+  gap: 20px;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 2px 4px;
 }
 
-.skelLine,
-.skeletonFocus,
-.skelMetricBlock,
-.skelCell,
-.skelRailHead,
-.skelNode,
-.skelOrdersHeader,
-.skelFilterTabs,
-.skelTableHeader,
-.skelTableRow {
-  background: linear-gradient(90deg, #F5F4EF 25%, #EAE8E1 50%, #F5F4EF 75%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite ease-in-out;
-  border-radius: 2px;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skelLine,
-  .skeletonFocus,
-  .skelMetricBlock,
-  .skelCell,
-  .skelRailHead,
-  .skelNode,
-  .skelOrdersHeader,
-  .skelFilterTabs,
-  .skelTableHeader,
-  .skelTableRow {
-    animation: none;
-    background: #F3F1EA;
+@media (max-width: 1180px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Header Skeleton (Flush Layout) */
-.skeletonHeader {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--color-border, #E2E0D8);
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.skelCol {
+.card {
+  background: var(--a-surface);
+  border-radius: var(--a-r-lg);
+  box-shadow: var(--a-shadow);
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
 }
 
-.skelShort { width: 140px; height: 10px; }
-.skelTitle { width: 260px; height: 26px; }
-.skelSub { width: 320px; height: 12px; }
-
-.skelRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.tall {
+  min-height: 380px;
 }
 
-.skelChip { width: 110px; height: 28px; }
-.skelBtn { width: 85px; height: 32px; }
-
-/* Focus Bar */
-.skeletonFocus {
-  height: 48px;
-  border-radius: 2px;
-  border: 1px solid var(--color-border, #E2E0D8);
+.bone,
+.block,
+.chart,
+.circle,
+.tableRow,
+.meterRow {
+  background: linear-gradient(90deg, var(--a-surface-3) 0%, #f7f5f0 50%, var(--a-surface-3) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
 }
 
-/* Metrics Grid Skeleton */
-.skeletonMetrics {
-  background: #ffffff;
-  border: 1px solid var(--color-border, #E2E0D8);
-  border-radius: 2px;
-  overflow: hidden;
-}
+.bone { height: 12px; }
+.title { height: 34px; width: 320px; max-width: 70%; border-radius: 10px; }
+.w20 { width: 20%; }
+.w25 { width: 25%; height: 16px; }
+.w35 { width: 35%; }
+.w60 { width: 60%; }
+.w80 { width: 80%; }
 
-.skelMetricsTop {
+.row3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--color-border, #E2E0D8);
+  gap: 8px;
 }
 
-.skelMetricBlock {
-  height: 120px;
-  background: #ffffff;
-}
+.block { height: 86px; border-radius: 12px; }
+.chart { flex: 1; min-height: 200px; border-radius: 12px; opacity: 0.6; }
 
-.skelMetricsBottom {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--color-border, #E2E0D8);
-  border-top: 1px solid var(--color-border, #E2E0D8);
-}
-
-.skelCell {
-  height: 56px;
-  background: #ffffff;
-}
-
-/* Production Rail Skeleton */
-.skeletonRail {
-  background: #ffffff;
-  border: 1px solid var(--color-border, #E2E0D8);
-  border-radius: 2px;
-  overflow: hidden;
+.listRow {
   display: flex;
-  flex-direction: column;
-}
-
-.skelRailHead {
-  height: 60px;
-  border-bottom: 1px solid var(--color-border, #E2E0D8);
-}
-
-.skelRailNodes {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  align-items: center;
   gap: 12px;
-  padding: 16px 20px;
 }
 
-.skelNode {
-  height: 120px;
-}
+.circle { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; }
 
-/* Orders Workspace Skeleton */
-.skeletonTable {
-  background: #ffffff;
-  border: 1px solid var(--color-border, #E2E0D8);
-  border-radius: 2px;
-  overflow: hidden;
+.lines {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
-.skelOrdersHeader {
-  height: 60px;
-  border-bottom: 1px solid var(--color-border, #E2E0D8);
+.tableRow { height: 44px; border-radius: 10px; }
+.meterRow { height: 30px; border-radius: 10px; }
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }
 
-.skelFilterTabs {
-  height: 38px;
-  border-bottom: 1px solid var(--color-border, #E2E0D8);
-}
-
-.skelTableHeader {
-  height: 36px;
-  border-bottom: 1px solid var(--color-border, #E2E0D8);
-}
-
-.skelTableRow {
-  height: 50px;
-  border-bottom: 1px solid #F1EEE6;
-}
-
-.skelTableRow:last-child {
-  border-bottom: none;
+@media (prefers-reduced-motion: reduce) {
+  .bone, .block, .chart, .circle, .tableRow, .meterRow {
+    animation: none;
+  }
 }

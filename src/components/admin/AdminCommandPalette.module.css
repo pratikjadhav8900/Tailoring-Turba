@@ -1,0 +1,146 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(23, 25, 22, 0.32);
+  backdrop-filter: blur(3px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  animation: fade 0.12s ease-out;
+}
+
+.panel {
+  width: 100%;
+  max-width: 560px;
+  background: var(--a-surface);
+  border-radius: var(--a-r-lg);
+  box-shadow: var(--a-shadow-pop);
+  overflow: hidden;
+  animation: rise 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  height: 56px;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.inputIcon {
+  color: var(--a-ink-3);
+  flex-shrink: 0;
+}
+
+.input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--a-ink);
+}
+
+.input::placeholder {
+  color: var(--a-ink-4);
+}
+
+.esc {
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--a-ink-3);
+  background: var(--a-surface-3);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.section {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--a-ink-3);
+  padding: 10px 10px 6px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--a-r-sm);
+  cursor: pointer;
+}
+
+.optionActive {
+  background: var(--a-surface-2);
+  box-shadow: inset 0 0 0 1px var(--a-line);
+}
+
+.optionIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--a-r-sm);
+  display: grid;
+  place-items: center;
+  background: var(--a-surface-3);
+  color: var(--a-ink-2);
+  flex-shrink: 0;
+}
+
+.optionActive .optionIcon {
+  background: var(--a-accent);
+  color: #f3f0e8;
+}
+
+.optionText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--a-ink);
+}
+
+.optionDesc {
+  font-size: 0.78rem;
+  color: var(--a-ink-3);
+}
+
+.enter {
+  color: var(--a-ink-3);
+}
+
+.empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--a-ink-3);
+  font-size: 0.88rem;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop, .panel { animation: none; }
+}

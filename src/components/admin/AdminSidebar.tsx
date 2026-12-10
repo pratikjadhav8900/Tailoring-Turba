@@ -3,144 +3,90 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { ArrowUpRight, LogOut, Search } from "lucide-react";
+import { ADMIN_NAV, type AdminNavCounts, initialsOf, isNavItemActive } from "./adminNav";
+import { openAdminCommandPalette } from "./AdminCommandPalette";
 import styles from "./AdminSidebar.module.css";
-import { 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  Shirt, 
-  Layers, 
-  Calendar, 
-  CreditCard, 
-  LogOut,
-  ArrowLeft,
-  Mail,
-  Briefcase,
-  ClipboardList,
-  Shield
-} from "lucide-react";
 
-interface NavGroup {
-  groupLabel: string;
-  items: {
-    icon: typeof LayoutDashboard;
-    label: string;
-    href: string;
-    badge?: string;
-  }[];
+interface AdminSidebarProps {
+  user: { name: string | null; email: string | null; image: string | null; role: string };
+  counts: AdminNavCounts;
 }
 
-const navGroups: NavGroup[] = [
-  {
-    groupLabel: "OVERVIEW",
-    items: [
-      { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
-    ],
-  },
-  {
-    groupLabel: "COMMERCE",
-    items: [
-      { icon: Package, label: "Orders", href: "/admin/orders" },
-      { icon: Shirt, label: "Products", href: "/admin/products" },
-      { icon: Layers, label: "Categories", href: "/admin/categories" },
-    ],
-  },
-  {
-    groupLabel: "CUSTOMERS",
-    items: [
-      { icon: Users, label: "Users", href: "/admin/users" },
-      { icon: ClipboardList, label: "Leads", href: "/admin/leads" },
-      { icon: Mail, label: "Inquiries", href: "/admin/inquiries" },
-    ],
-  },
-  {
-    groupLabel: "OPERATIONS",
-    items: [
-      { icon: Calendar, label: "Bookings", href: "/admin/bookings" },
-      { icon: Briefcase, label: "Jobs", href: "/admin/jobs" },
-      { icon: CreditCard, label: "Transactions", href: "/admin/transactions" },
-    ],
-  },
-];
-
-export default function AdminSidebar({ role }: { role: string }) {
+export default function AdminSidebar({ user, counts }: AdminSidebarProps) {
   const pathname = usePathname();
+  const roleLabel = user.role === "SUPER_ADMIN" ? "Super admin" : "Admin";
 
   return (
     <aside className={styles.sidebar}>
-      {/* Brand Header */}
-      <div className={styles.header}>
-        <div className={styles.brandRow}>
-          <Link href="/admin" className={styles.logo}>
-            TAILORING <span>TURBA</span>
-          </Link>
-          <div className={styles.envTag}>OPS</div>
-        </div>
-        <div className={styles.systemSub}>
-          <span className={styles.statusDot} />
-          <span className={styles.statusText}>CONTROL CENTER</span>
-        </div>
-      </div>
+      <Link href="/admin" className={styles.brand} aria-label="Tailoring Turba admin home">
+        <span className={styles.monogram} aria-hidden="true">T</span>
+        <span className={styles.brandText}>
+          <span className={styles.brandName}>Tailoring Turba</span>
+          <span className={styles.brandSub}>Admin</span>
+        </span>
+      </Link>
 
-      {/* Navigation Groups */}
-      <nav className={styles.nav}>
-        {navGroups.map((group) => (
-          <div key={group.groupLabel} className={styles.navGroup}>
-            <div className={styles.groupLabel}>{group.groupLabel}</div>
-            <div className={styles.groupItems}>
-              {group.items.map((item) => {
-                const isActive = item.href === "/admin" 
-                  ? pathname === "/admin" 
-                  : pathname.startsWith(item.href);
+      <button type="button" className={styles.search} onClick={openAdminCommandPalette}>
+        <Search size={15} strokeWidth={2} aria-hidden="true" />
+        <span className={styles.searchText}>Search</span>
+        <kbd className={styles.kbd}>Ctrl K</kbd>
+      </button>
 
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`${styles.item} ${isActive ? styles.active : ""}`}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    <div className={styles.iconContainer}>
-                      <div className={styles.iconWrapper}>
-                        <item.icon size={18} strokeWidth={isActive ? 2.4 : 1.85} className={styles.navIcon} />
-                      </div>
-                    </div>
-                    <span className={styles.itemLabel}>{item.label}</span>
-                    {isActive && <div className={styles.activeBar} />}
-                  </Link>
-                );
-              })}
-            </div>
+      <nav className={styles.nav} aria-label="Admin">
+        {ADMIN_NAV.map((group, gi) => (
+          <div key={group.label ?? gi} className={styles.group}>
+            {group.label && <div className={styles.groupLabel}>{group.label}</div>}
+            {group.items.map((item) => {
+              const active = isNavItemActive(item.href, pathname);
+              const badge = item.badgeKey ? counts[item.badgeKey] : 0;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`${styles.item} ${active ? styles.active : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon size={17} strokeWidth={active ? 2.2 : 1.8} className={styles.icon} aria-hidden="true" />
+                  <span className={styles.label}>{item.label}</span>
+                  {badge > 0 && (
+                    <span className={styles.badge} aria-label={`${badge} need attention`}>
+                      {badge > 99 ? "99+" : badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         ))}
       </nav>
 
-      {/* Footer / Admin Identity & Actions */}
       <div className={styles.footer}>
-        <div className={styles.adminBadge}>
-          <div className={styles.adminIconWrap}>
-            <Shield size={14} />
-          </div>
-          <div className={styles.adminInfo}>
-            <div className={styles.adminRole}>
-              {role === "SUPER_ADMIN" ? "SUPER ADMIN" : "PLATFORM ADMIN"}
-            </div>
-            <div className={styles.adminStatus}>AUTHENTICATED</div>
-          </div>
-        </div>
+        <Link href="/" className={styles.storeLink}>
+          <span>View store</span>
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
 
-        <div className={styles.footerLinks}>
-          <Link href="/" className={styles.backBtn} title="View Storefront">
-            <ArrowLeft size={14} />
-            <span>Storefront</span>
-          </Link>
-          <button 
-            className={styles.logout} 
+        <div className={styles.user}>
+          {user.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.image} alt="" className={styles.avatar} referrerPolicy="no-referrer" />
+          ) : (
+            <span className={styles.avatar} aria-hidden="true">{initialsOf(user.name || user.email)}</span>
+          )}
+          <span className={styles.userText}>
+            <span className={styles.userName}>{user.name || user.email || "Admin"}</span>
+            <span className={styles.userRole}>{roleLabel}</span>
+          </span>
+          <button
+            type="button"
+            className={styles.signOut}
             onClick={() => signOut({ callbackUrl: "/" })}
-            title="End Session"
+            aria-label="Sign out"
+            title="Sign out"
           >
-            <LogOut size={14} />
-            <span>Sign Out</span>
+            <LogOut size={15} />
           </button>
         </div>
       </div>

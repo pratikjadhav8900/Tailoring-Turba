@@ -1,25 +1,85 @@
+/* ============================================================
+   TAILORING TURBA — ADMIN SHELL & DESIGN TOKENS
+   Every admin surface reads these variables (scoped to .shell).
+   ============================================================ */
+
 .shell {
+  /* Surfaces */
+  --a-canvas: #f4f2ec;
+  --a-surface: #ffffff;
+  --a-surface-2: #f9f8f4;
+  --a-surface-3: #efede6;
+
+  /* Ink */
+  --a-ink: #171916;
+  --a-ink-2: #45483f;
+  --a-ink-3: #6b7066;
+  --a-ink-4: #a3a69d;
+
+  /* Lines */
+  --a-line: rgba(23, 25, 22, 0.07);
+  --a-line-2: rgba(23, 25, 22, 0.12);
+
+  /* Brand */
+  --a-accent: #294238;
+  --a-accent-hover: #1f332b;
+  --a-accent-soft: #e6ede8;
+  --a-accent-wash: rgba(41, 66, 56, 0.1);
+  --a-clay: #b88970;
+  --a-clay-soft: #f6ebe4;
+  --a-thread: #d5c49a;
+
+  /* Status (reserved for state, always paired with a text label) */
+  --a-warn: #8a5d0b;
+  --a-warn-bg: #fbf0d9;
+  --a-info: #2d5683;
+  --a-info-bg: #e5edf7;
+  --a-good: #276140;
+  --a-good-bg: #e2f1e7;
+  --a-bad: #a2382a;
+  --a-bad-bg: #fbe7e3;
+  --a-neutral: #5d6158;
+  --a-neutral-bg: #efeee8;
+
+  /* Geometry */
+  --a-r-lg: 16px;
+  --a-r: 12px;
+  --a-r-sm: 8px;
+  --a-r-pill: 999px;
+
+  --a-shadow: 0 1px 2px rgba(23, 25, 22, 0.04), 0 0 0 1px rgba(23, 25, 22, 0.06);
+  --a-shadow-hover: 0 6px 20px -6px rgba(23, 25, 22, 0.12), 0 0 0 1px rgba(23, 25, 22, 0.08);
+  --a-shadow-pop: 0 24px 48px -12px rgba(23, 25, 22, 0.25), 0 0 0 1px rgba(23, 25, 22, 0.08);
+  --a-focus: 0 0 0 3px rgba(41, 66, 56, 0.22);
+
+  --a-font: var(--font-ui, "General Sans", system-ui, sans-serif);
+  --a-font-display: var(--font-editorial, "Boska", Georgia, serif);
+
   display: flex;
   min-height: 100vh;
-  background-color: var(--color-background, #FAF9F5);
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
+  background: var(--a-canvas);
+  color: var(--a-ink);
+  font-family: var(--a-font);
 }
 
 .main {
   flex: 1;
-  padding: 32px 48px;
-  width: 100%;
-  max-width: 1600px;
-  box-sizing: border-box;
   min-width: 0;
-  margin: 0;
+  padding: 28px 40px 56px;
+}
+
+.mainInner {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
 }
 
 @media (max-width: 1200px) {
   .main {
-    padding: 24px 32px;
+    padding: 24px 28px 48px;
   }
 }
 
@@ -28,12 +88,12 @@
     flex-direction: column;
   }
   .main {
-    padding: 24px 24px calc(92px + env(safe-area-inset-bottom, 0px)) 24px;
+    padding: 20px 20px calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 640px) {
   .main {
-    padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px)) 16px;
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
