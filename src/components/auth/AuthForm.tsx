@@ -300,10 +300,15 @@ export default function AuthForm({ initialMode }: AuthFormProps) {
     });
     setLoading(false);
     if (res?.error) {
-      if (res.error === "email_not_verified") {
+      // Auth.js v5 puts the custom CredentialsSignin code (email_not_verified, …) in `code`;
+      // `error` is always the generic "CredentialsSignin".
+      const reason = (res as { code?: string }).code || res.error;
+      if (reason === "email_not_verified") {
         setError("EMAIL_NOT_VERIFIED");
-      } else if (res.error === "phone_not_verified") {
+      } else if (reason === "phone_not_verified") {
         setError("PHONE_NOT_VERIFIED");
+      } else if (reason === "rate_limit_exceeded") {
+        setError("Too many login attempts. Please wait 15 minutes and try again.");
       } else {
         setError("Invalid credentials. Please try again.");
       }
