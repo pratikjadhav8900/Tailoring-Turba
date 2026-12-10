@@ -52,8 +52,23 @@
   --a-shadow-pop: 0 24px 48px -12px rgba(23, 25, 22, 0.25), 0 0 0 1px rgba(23, 25, 22, 0.08);
   --a-focus: 0 0 0 3px rgba(41, 66, 56, 0.22);
 
-  --a-font: var(--font-ui, "General Sans", system-ui, sans-serif);
-  --a-font-display: var(--font-editorial, "Boska", Georgia, serif);
+  /* Typography — one sans (Inter) for everything, like discoverpilgrim.com */
+  --a-font: var(--font-admin), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --a-font-display: var(--a-font);
+
+  /* Re-point the site-wide font variables so older admin pages that still
+     reference General Sans / Boska / JetBrains Mono render in Inter too. */
+  --font-ui: var(--a-font);
+  --font-display: var(--a-font);
+  --font-primary: var(--a-font);
+  --font-sans: var(--a-font);
+  --font-serif: var(--a-font);
+  --font-editorial: var(--a-font);
+  --font-mono: var(--a-font);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 
   display: flex;
   min-height: 100vh;

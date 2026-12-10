@@ -5,7 +5,11 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import AdminCommandPalette from "@/components/admin/AdminCommandPalette";
 import type { AdminNavCounts } from "@/components/admin/adminNav";
+import { Inter } from "next/font/google";
 import styles from "./layout.module.css";
+
+// Admin typeface: Inter, self-hosted by next/font (no third-party font request, CSP-safe).
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-admin" });
 
 async function loadNavCounts(): Promise<AdminNavCounts> {
   try {
@@ -38,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   };
 
   return (
-    <div className={styles.shell}>
+    <div className={`${inter.variable} ${styles.shell}`}>
       <AdminSidebar user={user} counts={counts} />
       <main className={styles.main}>
         <div className={styles.mainInner}>{children}</div>

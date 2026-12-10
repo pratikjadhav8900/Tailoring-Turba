@@ -141,25 +141,26 @@
 }
 
 .eyebrow {
-  font-size: 0.84rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--a-ink-3);
-  font-weight: 500;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
 }
 
 .greeting {
-  font-family: var(--a-font-display);
   font-weight: 700;
-  font-size: clamp(1.7rem, 2.6vw, 2.25rem);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
   color: var(--a-ink);
   margin: 0;
 }
 
 .headerSub {
-  margin: 8px 0 0;
-  font-size: 0.92rem;
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
   color: var(--a-ink-2);
 }
 
@@ -214,9 +215,9 @@
 
 .cardTitle {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--a-ink);
   display: flex;
   align-items: center;
@@ -352,17 +353,19 @@
 
 .metricLabel {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--a-ink-3);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .metricValue {
   display: block;
-  font-size: clamp(1.3rem, 2vw, 1.7rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
   color: var(--a-ink);
   line-height: 1.1;
   white-space: nowrap;
@@ -820,8 +823,10 @@
 
 .ordersHeadRow {
   height: 36px;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--a-ink-3);
   border-bottom: 1px solid var(--a-line);
 }
@@ -920,7 +925,7 @@
 }
 
 .amount {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.88rem;
   color: var(--a-ink);
   font-variant-numeric: tabular-nums;
@@ -1025,8 +1030,9 @@
 }
 
 .stageCount {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--a-ink);
   text-align: right;
@@ -1223,9 +1229,9 @@
 }
 
 .statMiniValue {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 @media (prefers-reduced-motion: reduce) {

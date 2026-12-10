@@ -68,8 +68,10 @@
 }
 
 .section {
-  font-size: 0.72rem;
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--a-ink-3);
   padding: 10px 10px 6px;
 }
