@@ -26,14 +26,15 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       if (staticProduct) {
         const title = `${cleanProductName(staticProduct.name)} | Bulk ${cleanCategoryName(staticProduct.category)} Manufacturer India | Tailoring Turba`;
         return {
-          title,
+          // titles here already end with the brand, so bypass the layout "%s | Tailoring Turba" template
+          title: { absolute: title },
           description: staticProduct.description || `Premium quality ${cleanProductName(staticProduct.name)}. Manufacturer and wholesaler in India.`,
           openGraph: {
             images: [staticProduct.image],
           }
         };
       }
-      return { title: "Product Not Found | Tailoring Turba" };
+      return { title: { absolute: "Product Not Found | Tailoring Turba" } };
     }
 
     const categoryName = cleanCategoryName(product.category?.name || "Custom Apparel");
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     }
 
     return {
-      title,
+      title: { absolute: title },
       description,
       alternates: {
         canonical: productUrl,
@@ -73,7 +74,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       keywords,
     };
   } catch (err) {
-    return { title: "Product Details | Tailoring Turba" };
+    return { title: { absolute: "Product Details | Tailoring Turba" } };
   }
 }
 
