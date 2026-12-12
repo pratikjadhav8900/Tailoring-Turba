@@ -1,6 +1,19 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["firebase-admin", "jwks-rsa", "jose"],
+  // One canonical host. Google always returns to tailoringturba.com (NEXTAUTH_URL), but the
+  // sign-in cookie is host-only: starting on www lost it and failed with ?error=Configuration.
+  // /api is left alone so webhooks and other non-browser callers never hit a redirect.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/|_next/).*)",
+        has: [{ type: "host", value: "www.tailoringturba.com" }],
+        destination: "https://tailoringturba.com/:path",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

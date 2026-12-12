@@ -26,63 +26,9 @@ export class RateLimitExceededError extends CredentialsSignin {
 }
 
 const prismaAdapter = PrismaAdapter(prisma);
-let lastSocialAccount: { provider: string; providerAccountId: string; time: number } | null = null;
 
 const customAdapter = {
   ...prismaAdapter,
-  async getUserByAccount(providerAndId: { provider: string; providerAccountId: string }) {
-    if (providerAndId.provider === "google" || providerAndId.provider === "apple") {
-      lastSocialAccount = {
-        provider: providerAndId.provider,
-        providerAccountId: providerAndId.providerAccountId,
-        time: Date.now(),
-      };
-    }
-    const res = await (prismaAdapter as any).getUserByAccount(providerAndId);
-    return res;
-  },
-  async getUserByEmail(email: string) {
-    const user = await (prismaAdapter as any).getUserByEmail(email);
-    
-    if (user && lastSocialAccount && (Date.now() - lastSocialAccount.time < 5000)) {
-      // SECURITY: If credentials account is NOT verified, reject linking
-      if ((user as any).password && !(user as any).emailVerified) {
-        lastSocialAccount = null;
-        throw new Error("VerificationRequiredToLink");
-      }
-
-      try {
-        const existingAccount = await prisma.account.findFirst({
-          where: {
-            provider: lastSocialAccount.provider,
-            providerAccountId: lastSocialAccount.providerAccountId,
-          },
-        });
-        
-        if (!existingAccount) {
-          await prisma.account.create({
-            data: {
-              userId: user.id,
-              type: "oidc",
-              provider: lastSocialAccount.provider,
-              providerAccountId: lastSocialAccount.providerAccountId,
-            },
-          });
-        }
-      } catch (err: any) {
-        console.error("[ADAPTER] failed to auto-link account in custom getUserByEmail:", err.message);
-        throw err;
-      }
-      lastSocialAccount = null;
-    }
-    
-    const finalUser = await (prismaAdapter as any).getUserByEmail(email);
-    return finalUser;
-  },
-  async createUser(user: any) {
-    const res = await (prismaAdapter as any).createUser(user);
-    return res;
-  },
   async linkAccount(account: any) {
     // SECURITY: Double guard, verify user email is verified before linking
     const user = await prisma.user.findUnique({
@@ -122,7 +68,10 @@ const providersList: any[] = [
         throw new RateLimitExceededError();
       }
 
-      const parsedPhone = parsePhoneNumberFromString(searchIdentifier, "IN");
+      // Never parse an email as a phone: "raj9876543210@gmail.com" contains a valid number.
+      const parsedPhone = searchIdentifier.includes("@")
+        ? undefined
+        : parsePhoneNumberFromString(searchIdentifier, "IN");
       if (parsedPhone && parsedPhone.isValid()) {
         searchIdentifier = parsedPhone.number;
       }

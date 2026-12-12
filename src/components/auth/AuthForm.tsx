@@ -124,8 +124,8 @@ export default function AuthForm({ initialMode }: AuthFormProps) {
         setError("This email is already registered using a password. Please sign in with your email and password instead.");
       } else if (oauthError === "VerificationRequiredToLink") {
         setError("An account with this email already exists but is not verified. Please verify your email address via the link sent to your inbox before linking your Apple or Google account.");
-      } else if (oauthError === "OAuthSignin" || oauthError === "OAuthCallback" || oauthError === "OAuthCreateAccount") {
-        setError("An error occurred during Google/Apple sign-in. Please try again.");
+      } else if (["OAuthSignin", "OAuthCallback", "OAuthCreateAccount", "Configuration"].includes(oauthError || "")) {
+        setError("Google/Apple sign-in could not be completed. Please try again.");
       } else if (oauthError) {
         setError(`Authentication failed: ${oauthError}. Please try again.`);
       }
@@ -310,7 +310,9 @@ export default function AuthForm({ initialMode }: AuthFormProps) {
       } else if (reason === "rate_limit_exceeded") {
         setError("Too many login attempts. Please wait 15 minutes and try again.");
       } else {
-        setError("Invalid credentials. Please try again.");
+        // Same text whether the account is missing, has no password, or the password is wrong,
+        // so this never reveals which emails are registered.
+        setError("Incorrect email or password. If you joined with Google, use the Google button above, or tap \"Forgot?\" to set a password.");
       }
     } else {
       router.push(getTargetUrl());

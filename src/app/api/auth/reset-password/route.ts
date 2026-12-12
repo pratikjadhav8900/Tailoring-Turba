@@ -114,11 +114,17 @@ export async function POST(req: Request) {
     // Hash new password securely
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    // Update user password and invalidate reset token inside transactional boundary
+    // Update user password and invalidate reset token inside transactional boundary.
+    // Entering the emailed code proves the user owns this inbox, so an unverified email is
+    // marked verified too; otherwise login rejects the new password as "email not verified".
     await prisma.$transaction([
       prisma.user.update({
         where: { email: normalizedEmail },
         data: { password: hashedPassword },
+      }),
+      prisma.user.updateMany({
+        where: { email: normalizedEmail, emailVerified: null },
+        data: { emailVerified: new Date() },
       }),
       prisma.passwordResetToken.deleteMany({
         where: { email: normalizedEmail },
